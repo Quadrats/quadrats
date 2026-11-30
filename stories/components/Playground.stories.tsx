@@ -61,7 +61,7 @@ import {
   renderParagraphElementWithSymbol,
 } from '@quadrats/react/paragraph';
 import { createReactLineBreak, renderLineBreakElementWithSymbol } from '@quadrats/react/line-break';
-import { createOnKeyDownIndent } from '@quadrats/react/indent';
+import { createReactIndent } from '@quadrats/react/indent';
 import { createReactBold } from '@quadrats/react/bold';
 import { createReactItalic } from '@quadrats/react/italic';
 import { createReactUnderline } from '@quadrats/react/underline';
@@ -176,6 +176,7 @@ import JSONPretty from 'react-json-pretty';
 // Default
 const paragraph = createReactParagraph();
 const lineBreak = createReactLineBreak();
+const indent = createReactIndent();
 
 // Options
 const list = createReactList();
@@ -414,7 +415,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
     if (withImage) handlers.push(image.createHandlers());
 
     // Must be composed after list / table handlers so their tab behaviors take precedence.
-    handlers.push({ onKeyDown: createOnKeyDownIndent() });
+    handlers.push(indent.createHandlers());
 
     return composeHandlers(handlers)(editor);
   }, [
