@@ -176,7 +176,7 @@ import JSONPretty from 'react-json-pretty';
 // Default
 const paragraph = createReactParagraph();
 const lineBreak = createReactLineBreak();
-const indent = createReactIndent();
+const indent = createReactIndent({ size: 2 });
 
 // Options
 const list = createReactList();
