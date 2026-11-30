@@ -61,6 +61,7 @@ import {
   renderParagraphElementWithSymbol,
 } from '@quadrats/react/paragraph';
 import { createReactLineBreak, renderLineBreakElementWithSymbol } from '@quadrats/react/line-break';
+import { createOnKeyDownIndent } from '@quadrats/react/indent';
 import { createReactBold } from '@quadrats/react/bold';
 import { createReactItalic } from '@quadrats/react/italic';
 import { createReactUnderline } from '@quadrats/react/underline';
@@ -411,6 +412,9 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
     if (~withCustomHighlights.indexOf('drama')) handlers.push(drama.createHandlers());
     if (~withCustomHighlights.indexOf('dance')) handlers.push(dance.createHandlers());
     if (withImage) handlers.push(image.createHandlers());
+
+    // Must be composed after list / table handlers so their tab behaviors take precedence.
+    handlers.push({ onKeyDown: createOnKeyDownIndent() });
 
     return composeHandlers(handlers)(editor);
   }, [
