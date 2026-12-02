@@ -100,7 +100,11 @@ const defaultElementCreators: Record<string, HtmlDeserializerElementCreator> = {
   a: (element, children) => {
     const url = element.getAttribute('href');
 
-    if (!url || !children.length) {
+    /**
+     * Only safe protocols are accepted to prevent scripts like `javascript:`
+     * from being injected via pasted links.
+     */
+    if (!url || !/^(https?:|mailto:)/i.test(url.trim()) || !children.length) {
       return undefined;
     }
 

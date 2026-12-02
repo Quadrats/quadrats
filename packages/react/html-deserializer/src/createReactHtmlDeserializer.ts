@@ -15,7 +15,11 @@ export function createReactHtmlDeserializer(options: CreateReactHtmlDeserializer
       editor.insertData = (data) => {
         const html = data.getData('text/html');
 
-        if (html) {
+        /**
+         * Fragments copied inside the editor are inserted by the original behavior with
+         * full fidelity, and only html from outside sources is deserialized.
+         */
+        if (html && !data.getData('application/x-slate-fragment')) {
           const fragment = core.deserializeHtml(html);
 
           if (fragment.length) {
