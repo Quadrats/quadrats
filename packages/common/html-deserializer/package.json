@@ -1,0 +1,16 @@
+{
+  "name": "@quadrats/common/html-deserializer",
+  "sideEffects": false,
+  "quadratsConfig": {
+    "deps": [
+      "blockquote",
+      "bold",
+      "heading",
+      "italic",
+      "link",
+      "list",
+      "strikethrough",
+      "underline"
+    ]
+  }
+}

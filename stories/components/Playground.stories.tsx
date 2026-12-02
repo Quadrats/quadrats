@@ -122,6 +122,7 @@ import { createReactLink } from '@quadrats/react/link';
 import { createReactList } from '@quadrats/react/list';
 import { createReactReadMore } from '@quadrats/react/read-more';
 import { createReactInputBlock } from '@quadrats/react/input-block';
+import { createReactHtmlDeserializer } from '@quadrats/react/html-deserializer';
 
 import { Toolbar, ToolbarGroupIcon, TOOLBAR_DIVIDER } from '@quadrats/react/toolbar';
 import { ToggleMarkToolbarIcon } from '@quadrats/react/toggle-mark/toolbar';
@@ -175,6 +176,7 @@ import JSONPretty from 'react-json-pretty';
 // Default
 const paragraph = createReactParagraph();
 const lineBreak = createReactLineBreak();
+const htmlDeserializer = createReactHtmlDeserializer();
 
 // Options
 const list = createReactList();
@@ -253,6 +255,7 @@ export interface PlaygroundEditorProps {
   withLink: boolean;
   withImage: boolean;
   withReadMore: boolean;
+  withHtmlDeserializer: boolean;
 }
 
 function PlaygroundEditor(props: PlaygroundEditorProps) {
@@ -279,6 +282,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
     withLink,
     withImage,
     withReadMore,
+    withHtmlDeserializer,
   } = props;
 
   const [needConfirmModal, setNeedConfirmModal] = useState<ConfirmModalConfig | null>(null);
@@ -352,7 +356,11 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
   const editor = useMemo(
     () =>
       (() => {
-        const editorWithOptions = [lineBreak.with, inputBlock.with];
+        // Composed first so plugins which handle pasted data specifically, e.g. image files
+        // and url to link, take precedence over the html deserializer.
+        const editorWithOptions = withHtmlDeserializer ? [htmlDeserializer.with] : [];
+
+        editorWithOptions.push(lineBreak.with, inputBlock.with);
 
         if (withTitles.length) editorWithOptions.push(heading.with);
         if (withAccordion) editorWithOptions.push(accordion.with);
@@ -388,6 +396,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
       link.with,
       withImage,
       withReadMore,
+      withHtmlDeserializer,
     ],
   );
 
@@ -897,6 +906,7 @@ export const Editor: Story = {
     withLink: true,
     withImage: true,
     withReadMore: false,
+    withHtmlDeserializer: true,
   },
   argTypes: {
     withTitles: {
@@ -981,6 +991,10 @@ export const Editor: Story = {
     },
     withReadMore: {
       name: 'Read More',
+      control: { type: 'boolean' },
+    },
+    withHtmlDeserializer: {
+      name: 'HTML Paste',
       control: { type: 'boolean' },
     },
     locale: {
