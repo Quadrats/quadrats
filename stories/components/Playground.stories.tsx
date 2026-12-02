@@ -254,6 +254,7 @@ export interface PlaygroundEditorProps {
   withLink: boolean;
   withImage: boolean;
   withReadMore: boolean;
+  withShortcode: boolean;
 }
 
 function PlaygroundEditor(props: PlaygroundEditorProps) {
@@ -280,6 +281,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
     withLink,
     withImage,
     withReadMore,
+    withShortcode,
   } = props;
 
   const [needConfirmModal, setNeedConfirmModal] = useState<ConfirmModalConfig | null>(null);
@@ -751,17 +753,12 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
   ]);
 
   const jsxSerializer = useMemo(() => {
-    const leafs = [
-      createJsxSerializeShortcode({
-        renderers: {
-          button: () => <button type="button">ya</button>,
-        },
-      }),
-    ];
+    const leafs = [];
 
     const elements = [createJsxSerializeLineBreak(), createJsxSerializeParagraph()];
 
     // Leafs
+    if (withShortcode) leafs.push(createJsxSerializeShortcode());
     if (withBold) leafs.push(createJsxSerializeBold());
     if (withItalic) leafs.push(createJsxSerializeItalic());
     if (withUnderline) leafs.push(createJsxSerializeUnderline());
@@ -829,6 +826,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
     withImage,
     withReadMore,
     withTable,
+    withShortcode,
   ]);
 
   return (
@@ -904,6 +902,7 @@ export const Editor: Story = {
     withLink: true,
     withImage: true,
     withReadMore: false,
+    withShortcode: true,
   },
   argTypes: {
     withTitles: {
@@ -988,6 +987,10 @@ export const Editor: Story = {
     },
     withReadMore: {
       name: 'Read More',
+      control: { type: 'boolean' },
+    },
+    withShortcode: {
+      name: 'Shortcode',
       control: { type: 'boolean' },
     },
     locale: {

@@ -12,6 +12,7 @@ export type ShortcodeRenderer = (props: JsxSerializeShortcodeProps) => JSX.Eleme
 export interface CreateJsxSerializeShortcodeOptions {
   /**
    * Map of shortcode name to its renderer. Shortcodes without a renderer are kept as plain text.
+   * @default defaultShortcodeRenderers
    */
-  renderers: Record<string, ShortcodeRenderer>;
+  renderers?: Record<string, ShortcodeRenderer>;
 }

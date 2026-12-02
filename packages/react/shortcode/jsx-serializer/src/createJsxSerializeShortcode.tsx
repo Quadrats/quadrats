@@ -4,13 +4,14 @@ import { WithElementParent } from '@quadrats/core/serializers';
 import { parseShortcodes } from '@quadrats/common/shortcode';
 import { JsxSerializeLeafProps } from '@quadrats/react/jsx-serializer';
 import { CreateJsxSerializeShortcodeOptions } from './typings';
+import { defaultShortcodeRenderers } from './defaultShortcodeRenderers';
 
 const segmentStyle: CSSProperties = {
   whiteSpace: 'pre-wrap',
 };
 
-export function createJsxSerializeShortcode(options: CreateJsxSerializeShortcodeOptions) {
-  const { renderers } = options;
+export function createJsxSerializeShortcode(options: CreateJsxSerializeShortcodeOptions = {}) {
+  const { renderers = defaultShortcodeRenderers } = options;
 
   return ({ children, leaf }: JsxSerializeLeafProps): JSX.Element => {
     const { text } = leaf;
