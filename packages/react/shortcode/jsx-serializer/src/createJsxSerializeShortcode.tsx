@@ -39,7 +39,9 @@ export function createJsxSerializeShortcode(options: CreateJsxSerializeShortcode
               {segment.text}
             </span>
           ) : (
-            <Fragment key={index}>{renderers[segment.name]({ name: segment.name, value: segment.value })}</Fragment>
+            <Fragment key={index}>
+              {renderers[segment.name]({ name: segment.name, value: segment.value, attributes: segment.attributes })}
+            </Fragment>
           )))}
       </>
     );

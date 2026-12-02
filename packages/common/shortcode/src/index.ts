@@ -1,3 +1,2 @@
 export * from './typings';
-export { parseShortcodes } from './parseShortcodes';
-export { parseBlockShortcode } from './parseBlockShortcode';
+export { parseShortcodes, parseBlockShortcode } from './parseShortcodes';

@@ -1,12 +1,15 @@
 import React from 'react';
 import { ShortcodeRenderer } from './typings';
 
-export const defaultRenderShortcodeButton: ShortcodeRenderer = ({ value }) => (
-  <button type="button">{value || 'button'}</button>
+export const defaultRenderShortcodeButton: ShortcodeRenderer = ({ value, attributes }) => (
+  <button type="button" id={attributes.id}>
+    {value || 'button'}
+  </button>
 );
 
-export const defaultRenderShortcodeCard: ShortcodeRenderer = ({ value }) => (
+export const defaultRenderShortcodeCard: ShortcodeRenderer = ({ value, attributes }) => (
   <div
+    id={attributes.id}
     style={{
       padding: '16px 20px',
       border: '1px solid #e0e0e0',

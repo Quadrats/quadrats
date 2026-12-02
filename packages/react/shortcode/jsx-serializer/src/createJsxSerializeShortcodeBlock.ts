@@ -33,6 +33,6 @@ export function createJsxSerializeShortcodeBlock(options: CreateJsxSerializeShor
       return undefined;
     }
 
-    return render({ name: segment.name, value: segment.value });
+    return render({ name: segment.name, value: segment.value, attributes: segment.attributes });
   };
 }
