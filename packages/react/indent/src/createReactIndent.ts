@@ -1,14 +1,16 @@
+import { createIndent, CreateIndentOptions } from '@quadrats/common/indent';
 import { createOnKeyDownIndent } from './createOnKeyDownIndent';
-import { CreateOnKeyDownIndentOptions, ReactIndent } from './typings';
+import { ReactIndent } from './typings';
 
-export type CreateReactIndentOptions = CreateOnKeyDownIndentOptions;
+export type CreateReactIndentOptions = CreateIndentOptions;
 
 export function createReactIndent(options: CreateReactIndentOptions = {}): ReactIndent {
-  const onKeyDown = createOnKeyDownIndent(options);
+  const core = createIndent(options);
 
   return {
+    ...core,
     createHandlers: () => ({
-      onKeyDown,
+      onKeyDown: createOnKeyDownIndent(core),
     }),
   };
 }
