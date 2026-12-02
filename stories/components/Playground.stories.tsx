@@ -149,6 +149,7 @@ import { PARAGRAPH_TYPE } from '@quadrats/core';
 import getLocalFileUploaderOptions, { LocalFileUploader } from '../helper/local-file-uploader-options';
 
 import { createJsxSerializeBold } from '@quadrats/react/bold/jsx-serializer';
+import { createJsxSerializeShortcode } from '@quadrats/react/shortcode/jsx-serializer';
 import { createJsxSerializeItalic } from '@quadrats/react/italic/jsx-serializer';
 import { createJsxSerializeUnderline } from '@quadrats/react/underline/jsx-serializer';
 import { createJsxSerializeStrikethrough } from '@quadrats/react/strikethrough/jsx-serializer';
@@ -750,7 +751,13 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
   ]);
 
   const jsxSerializer = useMemo(() => {
-    const leafs = [];
+    const leafs = [
+      createJsxSerializeShortcode({
+        renderers: {
+          button: () => <button type="button">ya</button>,
+        },
+      }),
+    ];
 
     const elements = [createJsxSerializeLineBreak(), createJsxSerializeParagraph()];
 

@@ -1,0 +1,17 @@
+import { JSX } from 'react';
+
+export interface JsxSerializeShortcodeProps {
+  /**
+   * The shortcode name, e.g. `button` for `[button]`.
+   */
+  name: string;
+}
+
+export type ShortcodeRenderer = (props: JsxSerializeShortcodeProps) => JSX.Element;
+
+export interface CreateJsxSerializeShortcodeOptions {
+  /**
+   * Map of shortcode name to its renderer. Shortcodes without a renderer are kept as plain text.
+   */
+  renderers: Record<string, ShortcodeRenderer>;
+}
