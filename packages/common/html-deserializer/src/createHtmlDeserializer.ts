@@ -1,10 +1,10 @@
-import { Descendant, PARAGRAPH_TYPE, QuadratsElement, QuadratsText } from '@quadrats/core';
-import { BLOCKQUOTE_TYPE } from '@quadrats/common/blockquote';
+import { createParagraphElement, Descendant, QuadratsElement, QuadratsText } from '@quadrats/core';
+import { BLOCKQUOTE_TYPE, BlockquoteElement } from '@quadrats/common/blockquote';
 import { BOLD_TYPE } from '@quadrats/common/bold';
-import { HEADING_TYPE, HeadingLevel } from '@quadrats/common/heading';
+import { HEADING_TYPE, HeadingElement, HeadingLevel } from '@quadrats/common/heading';
 import { ITALIC_TYPE } from '@quadrats/common/italic';
-import { LINK_TYPE } from '@quadrats/common/link';
-import { LIST_TYPES } from '@quadrats/common/list';
+import { LINK_TYPE, LinkElement } from '@quadrats/common/link';
+import { LIST_TYPES, ListElement } from '@quadrats/common/list';
 import { STRIKETHROUGH_TYPE } from '@quadrats/common/strikethrough';
 import { UNDERLINE_TYPE } from '@quadrats/common/underline';
 import { HtmlDeserializer, HtmlDeserializerElementCreator } from './typings';
@@ -47,7 +47,7 @@ function groupInlinesIntoParagraphs(nodes: Descendant[]): Descendant[] {
 
   const flush = () => {
     if (inlineRun.length) {
-      grouped.push({ type: PARAGRAPH_TYPE, children: inlineRun });
+      grouped.push(createParagraphElement(inlineRun));
       inlineRun = [];
     }
   };
@@ -68,14 +68,16 @@ function groupInlinesIntoParagraphs(nodes: Descendant[]): Descendant[] {
 
 function createHeadingCreator(level: HeadingLevel): HtmlDeserializerElementCreator {
   return (_, children) =>
-    (children.length ? { type: HEADING_TYPE, level, children: flattenToInlines(children) } : undefined);
+    (children.length
+      ? ({ type: HEADING_TYPE, level, children: flattenToInlines(children) } satisfies HeadingElement)
+      : undefined);
 }
 
 function createListCreator(type: string): HtmlDeserializerElementCreator {
   return (_, children) => {
     const items = children.filter(child => !isInline(child));
 
-    return items.length ? { type, children: items } : undefined;
+    return items.length ? ({ type, children: items } satisfies ListElement) : undefined;
   };
 }
 
@@ -91,12 +93,12 @@ const defaultElementCreators: Record<string, HtmlDeserializerElementCreator> = {
   ol: createListCreator(LIST_TYPES.ol),
   li: (_, children) => ({
     type: LIST_TYPES.li,
-    children: children.length
-      ? groupInlinesIntoParagraphs(children)
-      : [{ type: PARAGRAPH_TYPE, children: [{ text: '' }] }],
-  }),
+    children: children.length ? groupInlinesIntoParagraphs(children) : [createParagraphElement()],
+  } satisfies ListElement),
   blockquote: (_, children) =>
-    (children.length ? { type: BLOCKQUOTE_TYPE, children: flattenToInlines(children) } : undefined),
+    (children.length
+      ? ({ type: BLOCKQUOTE_TYPE, children: flattenToInlines(children) } satisfies BlockquoteElement)
+      : undefined),
   a: (element, children) => {
     const url = element.getAttribute('href');
 
@@ -108,7 +110,7 @@ const defaultElementCreators: Record<string, HtmlDeserializerElementCreator> = {
       return undefined;
     }
 
-    return { type: LINK_TYPE, url, children: children.filter(isText) } as QuadratsElement;
+    return { type: LINK_TYPE, url, children: children.filter(isText) } satisfies LinkElement;
   },
 };
 
