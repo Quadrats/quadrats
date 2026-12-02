@@ -149,7 +149,7 @@ import { PARAGRAPH_TYPE } from '@quadrats/core';
 import getLocalFileUploaderOptions, { LocalFileUploader } from '../helper/local-file-uploader-options';
 
 import { createJsxSerializeBold } from '@quadrats/react/bold/jsx-serializer';
-import { createJsxSerializeShortcode } from '@quadrats/react/shortcode/jsx-serializer';
+import { createJsxSerializeShortcode, createJsxSerializeShortcodeBlock } from '@quadrats/react/shortcode/jsx-serializer';
 import { createJsxSerializeItalic } from '@quadrats/react/italic/jsx-serializer';
 import { createJsxSerializeUnderline } from '@quadrats/react/underline/jsx-serializer';
 import { createJsxSerializeStrikethrough } from '@quadrats/react/strikethrough/jsx-serializer';
@@ -758,7 +758,12 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
     const elements = [createJsxSerializeLineBreak(), createJsxSerializeParagraph()];
 
     // Leafs
-    if (withShortcode) leafs.push(createJsxSerializeShortcode());
+    if (withShortcode) {
+      leafs.push(createJsxSerializeShortcode());
+      // Must be composed before the paragraph serializer to replace the whole paragraph.
+      elements.unshift(createJsxSerializeShortcodeBlock());
+    }
+
     if (withBold) leafs.push(createJsxSerializeBold());
     if (withItalic) leafs.push(createJsxSerializeItalic());
     if (withUnderline) leafs.push(createJsxSerializeUnderline());

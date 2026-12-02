@@ -1,3 +1,9 @@
 export * from './typings';
 export { createJsxSerializeShortcode } from './createJsxSerializeShortcode';
-export { defaultRenderShortcodeButton, defaultShortcodeRenderers } from './defaultShortcodeRenderers';
+export { createJsxSerializeShortcodeBlock } from './createJsxSerializeShortcodeBlock';
+export {
+  defaultRenderShortcodeButton,
+  defaultRenderShortcodeCard,
+  defaultShortcodeRenderers,
+  defaultShortcodeBlockRenderers,
+} from './defaultShortcodeRenderers';

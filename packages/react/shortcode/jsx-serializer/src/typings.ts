@@ -20,3 +20,12 @@ export interface CreateJsxSerializeShortcodeOptions {
    */
   renderers?: Record<string, ShortcodeRenderer>;
 }
+
+export interface CreateJsxSerializeShortcodeBlockOptions {
+  /**
+   * Map of shortcode name to its renderer which replaces the whole paragraph
+   * while the content of a top-level paragraph is exactly one shortcode.
+   * @default defaultShortcodeBlockRenderers
+   */
+  renderers?: Record<string, ShortcodeRenderer>;
+}
