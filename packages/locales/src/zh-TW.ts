@@ -11,6 +11,10 @@ export const zhTW: LocaleDefinition = {
       titlePlaceholder: '折疊項目標題',
       contentPlaceholder: '空白折疊列表，請在此輸入內容...',
     },
+    twoColumn: {
+      titlePlaceholder: '欄位標題',
+      contentPlaceholder: '空白欄位內容，請在此輸入內容...',
+    },
     facebook: {
       inputPlaceholder: '貼上 iframe 語法',
       blockPlaceholder: '嵌入 Facebook 貼文',
@@ -103,6 +107,7 @@ export const zhTW: LocaleDefinition = {
       spotify: 'Spotify',
       strikethrough: 'Strikethrough',
       twitter: 'Twitter',
+      twoColumn: 'Two Column',
       underline: 'Underline',
       unlink: 'Unlink',
       unorderedList: 'Unordered List',

@@ -11,6 +11,10 @@ export const enUS: LocaleDefinition = {
       titlePlaceholder: 'Accordion Title',
       contentPlaceholder: 'Empty accordion content. Type your content here...',
     },
+    twoColumn: {
+      titlePlaceholder: 'Column Title',
+      contentPlaceholder: 'Empty column content. Type your content here...',
+    },
     facebook: {
       inputPlaceholder: 'Paste a Facebook iframe code',
       blockPlaceholder: 'Embed Facebook post',
@@ -103,6 +107,7 @@ export const enUS: LocaleDefinition = {
       spotify: 'Spotify',
       strikethrough: 'Strikethrough',
       twitter: 'Twitter',
+      twoColumn: 'Two Column',
       underline: 'Underline',
       unlink: 'Unlink',
       unorderedList: 'Unordered List',

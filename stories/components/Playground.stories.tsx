@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import clsx from 'clsx';
 import {
   Accordion as AccordionIcon,
+  TwoColumn as TwoColumnIcon,
   Carousel as CarouselIcon,
   Card as CardIcon,
   Bold as BoldIcon,
@@ -68,6 +69,7 @@ import { createReactStrikethrough } from '@quadrats/react/strikethrough';
 import { createReactHighlight } from '@quadrats/react/highlight';
 import { createReactAlign } from '@quadrats/react/align';
 import { createReactAccordion } from '@quadrats/react/accordion';
+import { createReactTwoColumn } from '@quadrats/react/two-column';
 import { createReactCarousel } from '@quadrats/react/carousel';
 import { createReactCard } from '@quadrats/react/card';
 import { createReactBlockquote } from '@quadrats/react/blockquote';
@@ -127,6 +129,7 @@ import { Toolbar, ToolbarGroupIcon, TOOLBAR_DIVIDER } from '@quadrats/react/tool
 import { ToggleMarkToolbarIcon } from '@quadrats/react/toggle-mark/toolbar';
 import { AlignToolbarIcon } from '@quadrats/react/align/toolbar';
 import { AccordionToolbarIcon } from '@quadrats/react/accordion/toolbar';
+import { TwoColumnToolbarIcon } from '@quadrats/react/two-column/toolbar';
 import { CarouselToolbarIcon } from '@quadrats/react/carousel/toolbar';
 import { CardToolbarIcon } from '@quadrats/react/card/toolbar';
 import { BlockquoteToolbarIcon } from '@quadrats/react/blockquote/toolbar';
@@ -156,6 +159,7 @@ import { createJsxSerializeHighlight } from '@quadrats/react/highlight/jsx-seria
 import { createJsxSerializeLineBreak } from '@quadrats/react/line-break/jsx-serializer';
 import { createJsxSerializeParagraph } from '@quadrats/react/paragraph/jsx-serializer';
 import { createJsxSerializeAccordion } from '@quadrats/react/accordion/jsx-serializer';
+import { createJsxSerializeTwoColumn } from '@quadrats/react/two-column/jsx-serializer';
 import { createJsxSerializeTable } from '@quadrats/react/table/jsx-serializer';
 import { createJsxSerializeCarousel } from '@quadrats/react/carousel/jsx-serializer';
 import { createJsxSerializeCard } from '@quadrats/react/card/jsx-serializer';
@@ -179,6 +183,7 @@ const lineBreak = createReactLineBreak();
 // Options
 const list = createReactList();
 const accordion = createReactAccordion();
+const twoColumn = createReactTwoColumn();
 const carousel = createReactCarousel({
   ratio: [16, 9],
   maxLength: 12,
@@ -235,6 +240,7 @@ export interface PlaygroundEditorProps {
   locale: 'Chinese' | 'English';
   withTitles: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6')[];
   withAccordion: boolean;
+  withTwoColumn: boolean;
   withCarousel: boolean;
   withCard: boolean;
   withBlockquote: boolean;
@@ -261,6 +267,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
     locale,
     withTitles,
     withAccordion,
+    withTwoColumn,
     withCarousel,
     withCard,
     withBlockquote,
@@ -356,6 +363,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
 
         if (withTitles.length) editorWithOptions.push(heading.with);
         if (withAccordion) editorWithOptions.push(accordion.with);
+        if (withTwoColumn) editorWithOptions.push(twoColumn.with);
         if (withCarousel) editorWithOptions.push(carousel.with);
         if (withCard) editorWithOptions.push(card.with);
         if (withBlockquote) editorWithOptions.push(blockquote.with);
@@ -375,6 +383,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
       withTitles.length,
       heading.with,
       withAccordion,
+      withTwoColumn,
       withCarousel,
       withCard,
       withBlockquote,
@@ -396,6 +405,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
 
     if (withTitles.length) handlers.push(heading.createHandlers());
     if (withAccordion) handlers.push(accordion.createHandlers());
+    if (withTwoColumn) handlers.push(twoColumn.createHandlers());
     if (withCarousel) handlers.push(carousel.createHandlers(setNeedConfirmModal, editorLocale));
     if (withCard) handlers.push(card.createHandlers(setNeedConfirmModal, editorLocale));
     if (withBlockquote) handlers.push(blockquote.createHandlers());
@@ -418,6 +428,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
     heading,
     withTitles,
     withAccordion,
+    withTwoColumn,
     withCarousel,
     withCard,
     withBlockquote,
@@ -507,6 +518,10 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
       elements.push(accordion.createRenderElement());
     }
 
+    if (withTwoColumn) {
+      elements.push(twoColumn.createRenderElement());
+    }
+
     if (withCarousel) {
       elements.push(carousel.createRenderElement());
       elements.push(carousel.createRenderPlaceholderElement());
@@ -538,6 +553,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
     withReadMore,
     withEmbeds,
     withAccordion,
+    withTwoColumn,
     withCarousel,
     withCard,
     withBlockquote,
@@ -565,6 +581,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
       const linkTool = <LinkToolbarIcon icon={LinkIcon} controller={link} />;
       const unlinkTool = <UnlinkToolbarIcon icon={UnlinkIcon} controller={link} />;
       const accordionTool = <AccordionToolbarIcon icon={AccordionIcon} controller={accordion} />;
+      const twoColumnTool = <TwoColumnToolbarIcon icon={TwoColumnIcon} controller={twoColumn} />;
       const carouselTool = <CarouselToolbarIcon icon={CarouselIcon} controller={carousel} />;
       const cardTool = <CardToolbarIcon icon={CardIcon} controller={card} />;
       const blockquoteTool = <BlockquoteToolbarIcon icon={BlockquoteIcon} controller={blockquote} />;
@@ -621,6 +638,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
           {~withTitles.indexOf('h5') ? <HeadingToolbarIcon icon={Heading5Icon} controller={heading} level={5} /> : null}
           {~withTitles.indexOf('h6') ? <HeadingToolbarIcon icon={Heading6Icon} controller={heading} level={6} /> : null}
           {withAccordion ? accordionTool : null}
+          {withTwoColumn ? twoColumnTool : null}
           {withCarousel ? carouselTool : null}
           {withCard ? cardTool : null}
           {withBlockquote ? blockquoteTool : null}
@@ -694,6 +712,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
       withTitles,
       heading,
       withAccordion,
+      withTwoColumn,
       withCarousel,
       withCard,
       withTable,
@@ -731,6 +750,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
   }, [
     withTitles,
     withAccordion,
+    withTwoColumn,
     withCarousel,
     withCard,
     withBlockquote,
@@ -766,6 +786,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
 
     // Elements
     if (withAccordion) elements.push(createJsxSerializeAccordion());
+    if (withTwoColumn) elements.push(createJsxSerializeTwoColumn());
     if (withCarousel) elements.push(createJsxSerializeCarousel());
     if (withCard) elements.push(createJsxSerializeCard());
     if (withBlockquote) elements.push(createJsxSerializeBlockquote());
@@ -805,6 +826,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
     embedStrategies,
     withTitles,
     withAccordion,
+    withTwoColumn,
     withCarousel,
     withCard,
     withBlockquote,
@@ -877,6 +899,7 @@ export const Editor: Story = {
   args: {
     withTitles: ['h1', 'h2', 'h3'],
     withAccordion: true,
+    withTwoColumn: true,
     withCarousel: true,
     withCard: true,
     withTable: true,
@@ -906,6 +929,10 @@ export const Editor: Story = {
     },
     withAccordion: {
       name: 'Accordion',
+      control: { type: 'boolean' },
+    },
+    withTwoColumn: {
+      name: 'Two Column',
       control: { type: 'boolean' },
     },
     withCarousel: {

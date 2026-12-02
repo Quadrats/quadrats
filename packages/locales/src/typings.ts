@@ -9,6 +9,10 @@ export interface LocaleDefinition {
       titlePlaceholder: string;
       contentPlaceholder: string;
     };
+    twoColumn: {
+      titlePlaceholder: string;
+      contentPlaceholder: string;
+    };
     facebook: {
       inputPlaceholder: string;
       blockPlaceholder: string;
@@ -101,6 +105,7 @@ export interface LocaleDefinition {
       spotify: string;
       strikethrough: string;
       twitter: string;
+      twoColumn: string;
       underline: string;
       unorderedList: string;
       unlink: string;
