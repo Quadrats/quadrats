@@ -9,6 +9,10 @@ export interface ShortcodeTagSegment {
    * The shortcode name, e.g. `button` for `[button]`.
    */
   name: string;
+  /**
+   * The shortcode value, e.g. `foo` for `[button=foo]`, and undefined for `[button]`.
+   */
+  value?: string;
 }
 
 export type ShortcodeSegment = ShortcodeTextSegment | ShortcodeTagSegment;

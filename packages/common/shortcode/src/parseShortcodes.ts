@@ -1,6 +1,6 @@
 import { ShortcodeSegment } from './typings';
 
-const SHORTCODE_PATTERN = /\[([a-zA-Z][\w-]*)\]/g;
+const SHORTCODE_PATTERN = /\[([a-zA-Z][\w-]*)(?:=([^\]]*))?\]/g;
 
 /**
  * Parse a text into plain text and shortcode segments.
@@ -18,14 +18,14 @@ export function parseShortcodes(
   SHORTCODE_PATTERN.lastIndex = 0;
 
   for (let match = SHORTCODE_PATTERN.exec(text); match; match = SHORTCODE_PATTERN.exec(text)) {
-    const [token, name] = match;
+    const [token, name, value] = match;
 
     if (isRegistered(name)) {
       if (match.index > lastIndex) {
         segments.push({ type: 'text', text: text.slice(lastIndex, match.index) });
       }
 
-      segments.push({ type: 'shortcode', name });
+      segments.push({ type: 'shortcode', name, value });
       lastIndex = match.index + token.length;
     }
   }

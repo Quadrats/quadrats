@@ -32,13 +32,16 @@ export function createJsxSerializeShortcode(options: CreateJsxSerializeShortcode
     }
 
     return (
-      <span style={segmentStyle}>
-        {segments.map((segment, index) => (
-          <Fragment key={index}>
-            {segment.type === 'text' ? segment.text : renderers[segment.name]({ name: segment.name })}
-          </Fragment>
-        ))}
-      </span>
+      <>
+        {segments.map((segment, index) =>
+          (segment.type === 'text' ? (
+            <span key={index} style={segmentStyle}>
+              {segment.text}
+            </span>
+          ) : (
+            <Fragment key={index}>{renderers[segment.name]({ name: segment.name, value: segment.value })}</Fragment>
+          )))}
+      </>
     );
   };
 }
