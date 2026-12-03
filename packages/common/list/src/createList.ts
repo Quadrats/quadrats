@@ -93,11 +93,23 @@ export function createList(options: CreateListOptions = {}): List {
 
   const increaseListItemDepth: List['increaseListItemDepth'] = (editor, entries) => {
     const {
-      list: [listNode],
+      list: [listNode, listPath],
       listItem: [, listItemPath],
     } = entries;
 
-    if (!isFirstChild(listItemPath)) {
+    if (isFirstChild(listItemPath)) {
+      const [listParentNode] = Editor.parent(editor, listPath);
+
+      /**
+       * The first item of a nested list can still go deeper by wrapping itself in place,
+       * while the first item of a top-level list cannot be indented.
+       */
+      if (isListItemElement(listParentNode) || isListElement(listParentNode)) {
+        const newSubListElement = { type: (listNode as QuadratsElement).type, children: [] };
+
+        Transforms.wrapNodes(editor, newSubListElement, { at: listItemPath });
+      }
+    } else {
       const previousEntry = Editor.node(editor, Path.previous(listItemPath)) as NodeEntry<QuadratsElement>;
 
       if (previousEntry) {
@@ -139,15 +151,20 @@ export function createList(options: CreateListOptions = {}): List {
     } = entries;
 
     const [listParentNode, listParentPath] = Editor.parent(editor, listPath);
+    let newListItemPath: Path;
 
     /**
-     * Decreasable if parent of list is list item.
+     * Decreasable if parent of list is a list item, or a list (a directly nested list
+     * created by indenting the first item of a nested list).
      */
-    if (!isListItemElement(listParentNode)) {
+    if (isListItemElement(listParentNode)) {
+      newListItemPath = Path.next(listParentPath);
+    } else if (isListElement(listParentNode)) {
+      newListItemPath = Path.next(listPath);
+    } else {
       return;
     }
 
-    const newListItemPath = Path.next(listParentPath);
     const listItemIndex = listItemPath[listItemPath.length - 1];
     const nextSiblingListItems = (listNode?.children ?? []).slice(listItemIndex + 1, (listNode?.children ?? []).length);
 
@@ -193,10 +210,10 @@ export function createList(options: CreateListOptions = {}): List {
 
     const [listParentNode] = Editor.parent(editor, listPath);
 
-    if ((listParentNode as QuadratsElement).type !== types.li) {
-      unwrapList(editor);
-    } else {
+    if (isListItemElement(listParentNode) || isListElement(listParentNode)) {
       decreaseListItemDepth(editor, entries);
+    } else {
+      unwrapList(editor);
     }
   };
 

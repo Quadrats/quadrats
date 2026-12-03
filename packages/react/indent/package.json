@@ -1,0 +1,8 @@
+{
+  "name": "@quadrats/react/indent",
+  "quadratsConfig": {
+    "deps": [
+      "__ROOT__"
+    ]
+  }
+}
