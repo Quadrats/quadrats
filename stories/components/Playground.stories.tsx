@@ -36,6 +36,7 @@ import {
   Dance as DanceIcon,
   PodcastApple as PodcastAppleIcon,
   Spotify as SpotifyIcon,
+  GoogleMap as GoogleMapIcon,
   AlignLeft as AlignLeftIcon,
   AlignCenter as AlignCenterIcon,
   AlignRight as AlignRightIcon,
@@ -81,6 +82,12 @@ import { InstagramEmbedStrategy } from '@quadrats/common/embed/strategies/instag
 import { FacebookEmbedStrategy } from '@quadrats/common/embed/strategies/facebook';
 import { TwitterEmbedStrategy } from '@quadrats/common/embed/strategies/twitter';
 import { PodcastAppleEmbedStrategy } from '@quadrats/common/embed/strategies/podcast-apple';
+import { GoogleMapEmbedStrategy } from '@quadrats/common/embed/strategies/google-map';
+import {
+  defaultRenderGoogleMapEmbedElement,
+  defaultRenderGoogleMapEmbedPlaceholderElement,
+  defaultRenderGoogleMapEmbedJsxSerializer,
+} from '@quadrats/react/embed/renderers/google-map';
 import {
   defaultRenderYoutubeEmbedElement,
   defaultRenderYoutubeEmbedPlaceholderElement,
@@ -243,7 +250,7 @@ export interface PlaygroundEditorProps {
   withTable: boolean;
   withLists: ('ol' | 'ul')[];
   withDivider: boolean;
-  withEmbeds: ('youtube' | 'vimeo' | 'instagram' | 'facebook' | 'twitter' | 'podcastApple' | 'spotify')[];
+  withEmbeds: ('youtube' | 'vimeo' | 'instagram' | 'facebook' | 'twitter' | 'podcastApple' | 'spotify' | 'googleMap')[];
   withAlign: boolean;
   withBold: boolean;
   withItalic: boolean;
@@ -339,6 +346,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
     if (~withEmbeds.indexOf('twitter')) strategies.twitter = TwitterEmbedStrategy;
     if (~withEmbeds.indexOf('podcastApple')) strategies.podcastApple = PodcastAppleEmbedStrategy;
     if (~withEmbeds.indexOf('spotify')) strategies.spotify = SpotifyEmbedStrategy;
+    if (~withEmbeds.indexOf('googleMap')) strategies.googleMap = GoogleMapEmbedStrategy;
 
     return strategies;
   }, [withEmbeds]);
@@ -502,6 +510,11 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
       if (~withEmbeds.indexOf('spotify')) {
         embedElements.spotify = defaultRenderSpotifyEmbedElement;
         embedPlaceholderElements.spotify = defaultRenderSpotifyEmbedPlaceholderElement;
+      }
+
+      if (~withEmbeds.indexOf('googleMap')) {
+        embedElements.googleMap = defaultRenderGoogleMapEmbedElement;
+        embedPlaceholderElements.googleMap = defaultRenderGoogleMapEmbedPlaceholderElement;
       }
 
       elements.push(embed.createRenderElement(embedElements));
@@ -674,6 +687,9 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
           {~withEmbeds.indexOf('spotify') ? (
             <EmbedToolbarIcon icon={SpotifyIcon} controller={embed} provider="spotify" />
           ) : null}
+          {~withEmbeds.indexOf('googleMap') ? (
+            <EmbedToolbarIcon icon={GoogleMapIcon} controller={embed} provider="googleMap" />
+          ) : null}
           {withReadMore ? <ReadMoreToolbarIcon icon={ReadMoreIcon} controller={readMore} /> : null}
           {withAlign ? (
             <ToolbarGroupIcon icon={AlignLeftIcon}>
@@ -793,6 +809,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
       if (~withEmbeds.indexOf('twitter')) embedElements.twitter = defaultRenderTwitterEmbedJsxSerializer;
       if (~withEmbeds.indexOf('podcastApple')) embedElements.podcastApple = defaultRenderPodcastAppleEmbedJsxSerializer;
       if (~withEmbeds.indexOf('spotify')) embedElements.spotify = defaultRenderSpotifyEmbedJsxSerializer;
+      if (~withEmbeds.indexOf('googleMap')) embedElements.googleMap = defaultRenderGoogleMapEmbedJsxSerializer;
 
       elements.push(
         createJsxSerializeEmbed({
@@ -890,7 +907,7 @@ export const Editor: Story = {
     withDivider: true,
     locale: 'Chinese',
     theme: 'Default',
-    withEmbeds: ['youtube', 'vimeo'],
+    withEmbeds: ['youtube', 'vimeo', 'googleMap'],
     withAlign: true,
     withBold: true,
     withItalic: true,
@@ -940,7 +957,7 @@ export const Editor: Story = {
     },
     withEmbeds: {
       name: 'Embed',
-      options: ['youtube', 'vimeo', 'instagram', 'facebook', 'twitter', 'podcastApple', 'spotify'],
+      options: ['youtube', 'vimeo', 'instagram', 'facebook', 'twitter', 'podcastApple', 'spotify', 'googleMap'],
       control: { type: 'inline-check' },
     },
     withAlign: {
