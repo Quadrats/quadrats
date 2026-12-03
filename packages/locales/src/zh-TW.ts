@@ -17,6 +17,12 @@ export const zhTW: LocaleDefinition = {
       hint: '適用於 Facebook 的貼文連結',
       confirmText: '嵌入貼文',
     },
+    googleMap: {
+      inputPlaceholder: '貼上連結，如 https://www.google.com/maps/...',
+      blockPlaceholder: '嵌入 Google 地圖',
+      hint: '適用於 Google 地圖的地點連結',
+      confirmText: '嵌入地圖',
+    },
     image: {
       captionInputPlaceholder: '請輸入圖片說明（選填）',
     },
@@ -95,6 +101,7 @@ export const zhTW: LocaleDefinition = {
       italic: 'Italic',
       link: 'Link',
       orderedList: 'Ordered List',
+      googleMap: 'Google Map',
       paragraph: 'Paragraph',
       podcastApple: 'Podcast Apple',
       quote: 'Quote',

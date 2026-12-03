@@ -17,6 +17,12 @@ export const enUS: LocaleDefinition = {
       hint: 'Work with links from Facebook post',
       confirmText: 'Embed Post',
     },
+    googleMap: {
+      inputPlaceholder: 'Paste a link, e.g. https://www.google.com/maps/...',
+      blockPlaceholder: 'Embed Google Map',
+      hint: 'Work with links from Google Maps places',
+      confirmText: 'Embed Map',
+    },
     image: {
       captionInputPlaceholder: ' Type caption for image (optional)',
     },
@@ -95,6 +101,7 @@ export const enUS: LocaleDefinition = {
       italic: 'Italic',
       link: 'Link',
       orderedList: 'Ordered List',
+      googleMap: 'Google Map',
       paragraph: 'Paragraph',
       podcastApple: 'Podcast Apple',
       quote: 'Quote',

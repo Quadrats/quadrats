@@ -15,6 +15,12 @@ export interface LocaleDefinition {
       hint: string;
       confirmText: string;
     };
+    googleMap: {
+      inputPlaceholder: string;
+      blockPlaceholder: string;
+      hint: string;
+      confirmText: string;
+    };
     image: {
       captionInputPlaceholder: string;
     };
@@ -93,6 +99,7 @@ export interface LocaleDefinition {
       italic: string;
       link: string;
       orderedList: string;
+      googleMap: string;
       paragraph: string;
       podcastApple: string;
       quote: string;

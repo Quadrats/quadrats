@@ -1,0 +1,10 @@
+{
+  "name": "@quadrats/react/embed/renderers/google-map",
+  "sideEffects": false,
+  "quadratsConfig": {
+    "deps": [
+      "embed/renderers/base",
+      "embed"
+    ]
+  }
+}
