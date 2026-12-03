@@ -36,6 +36,7 @@ import {
   Dance as DanceIcon,
   PodcastApple as PodcastAppleIcon,
   Spotify as SpotifyIcon,
+  Html as HtmlIcon,
   AlignLeft as AlignLeftIcon,
   AlignCenter as AlignCenterIcon,
   AlignRight as AlignRightIcon,
@@ -123,6 +124,7 @@ import { createReactList } from '@quadrats/react/list';
 import { createReactReadMore } from '@quadrats/react/read-more';
 import { createReactInputBlock } from '@quadrats/react/input-block';
 import { createReactHtmlDeserializer } from '@quadrats/react/html-deserializer';
+import { HtmlImportToolbarIcon } from '@quadrats/react/html-deserializer/toolbar';
 
 import { Toolbar, ToolbarGroupIcon, TOOLBAR_DIVIDER } from '@quadrats/react/toolbar';
 import { ToggleMarkToolbarIcon } from '@quadrats/react/toggle-mark/toolbar';
@@ -679,6 +681,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
             <EmbedToolbarIcon icon={SpotifyIcon} controller={embed} provider="spotify" />
           ) : null}
           {withReadMore ? <ReadMoreToolbarIcon icon={ReadMoreIcon} controller={readMore} /> : null}
+          {withHtmlDeserializer ? <HtmlImportToolbarIcon icon={HtmlIcon} controller={htmlDeserializer} /> : null}
           {withAlign ? (
             <ToolbarGroupIcon icon={AlignLeftIcon}>
               <AlignToolbarIcon icon={AlignLeftIcon} controller={align} value="left" />
@@ -699,6 +702,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
       link,
       withImage,
       editor,
+      withHtmlDeserializer,
       withBlockquote,
       withTitles,
       heading,

@@ -15,6 +15,11 @@ export interface LocaleDefinition {
       hint: string;
       confirmText: string;
     };
+    htmlImport: {
+      inputPlaceholder: string;
+      hint: string;
+      confirmText: string;
+    };
     image: {
       captionInputPlaceholder: string;
     };

@@ -17,6 +17,11 @@ export const enUS: LocaleDefinition = {
       hint: 'Work with links from Facebook post',
       confirmText: 'Embed Post',
     },
+    htmlImport: {
+      inputPlaceholder: 'Paste HTML source code',
+      hint: 'Imported html is converted to editor contents as much as possible, and texts in unknown tags are kept',
+      confirmText: 'Import',
+    },
     image: {
       captionInputPlaceholder: ' Type caption for image (optional)',
     },
