@@ -1,0 +1,9 @@
+{
+  "name": "@quadrats/react/shortcode/jsx-serializer",
+  "sideEffects": false,
+  "quadratsConfig": {
+    "deps": [
+      "jsx-serializer"
+    ]
+  }
+}
