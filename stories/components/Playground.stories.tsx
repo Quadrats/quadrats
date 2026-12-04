@@ -37,6 +37,7 @@ import {
   PodcastApple as PodcastAppleIcon,
   Spotify as SpotifyIcon,
   Html as HtmlIcon,
+  GoogleMap as GoogleMapIcon,
   AlignLeft as AlignLeftIcon,
   AlignCenter as AlignCenterIcon,
   AlignRight as AlignRightIcon,
@@ -62,6 +63,7 @@ import {
   renderParagraphElementWithSymbol,
 } from '@quadrats/react/paragraph';
 import { createReactLineBreak, renderLineBreakElementWithSymbol } from '@quadrats/react/line-break';
+import { createReactIndent } from '@quadrats/react/indent';
 import { createReactBold } from '@quadrats/react/bold';
 import { createReactItalic } from '@quadrats/react/italic';
 import { createReactUnderline } from '@quadrats/react/underline';
@@ -81,6 +83,12 @@ import { InstagramEmbedStrategy } from '@quadrats/common/embed/strategies/instag
 import { FacebookEmbedStrategy } from '@quadrats/common/embed/strategies/facebook';
 import { TwitterEmbedStrategy } from '@quadrats/common/embed/strategies/twitter';
 import { PodcastAppleEmbedStrategy } from '@quadrats/common/embed/strategies/podcast-apple';
+import { GoogleMapEmbedStrategy } from '@quadrats/common/embed/strategies/google-map';
+import {
+  defaultRenderGoogleMapEmbedElement,
+  defaultRenderGoogleMapEmbedPlaceholderElement,
+  defaultRenderGoogleMapEmbedJsxSerializer,
+} from '@quadrats/react/embed/renderers/google-map';
 import {
   defaultRenderYoutubeEmbedElement,
   defaultRenderYoutubeEmbedPlaceholderElement,
@@ -179,6 +187,7 @@ import JSONPretty from 'react-json-pretty';
 const paragraph = createReactParagraph();
 const lineBreak = createReactLineBreak();
 const htmlDeserializer = createReactHtmlDeserializer();
+const indent = createReactIndent({ size: 2 });
 
 // Options
 const list = createReactList();
@@ -245,7 +254,7 @@ export interface PlaygroundEditorProps {
   withTable: boolean;
   withLists: ('ol' | 'ul')[];
   withDivider: boolean;
-  withEmbeds: ('youtube' | 'vimeo' | 'instagram' | 'facebook' | 'twitter' | 'podcastApple' | 'spotify')[];
+  withEmbeds: ('youtube' | 'vimeo' | 'instagram' | 'facebook' | 'twitter' | 'podcastApple' | 'spotify' | 'googleMap')[];
   withAlign: boolean;
   withBold: boolean;
   withItalic: boolean;
@@ -343,6 +352,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
     if (~withEmbeds.indexOf('twitter')) strategies.twitter = TwitterEmbedStrategy;
     if (~withEmbeds.indexOf('podcastApple')) strategies.podcastApple = PodcastAppleEmbedStrategy;
     if (~withEmbeds.indexOf('spotify')) strategies.spotify = SpotifyEmbedStrategy;
+    if (~withEmbeds.indexOf('googleMap')) strategies.googleMap = GoogleMapEmbedStrategy;
 
     return strategies;
   }, [withEmbeds]);
@@ -422,6 +432,9 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
     if (~withCustomHighlights.indexOf('drama')) handlers.push(drama.createHandlers());
     if (~withCustomHighlights.indexOf('dance')) handlers.push(dance.createHandlers());
     if (withImage) handlers.push(image.createHandlers());
+
+    // Must be composed after list / table handlers so their tab behaviors take precedence.
+    handlers.push(indent.createHandlers());
 
     return composeHandlers(handlers)(editor);
   }, [
@@ -508,6 +521,11 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
       if (~withEmbeds.indexOf('spotify')) {
         embedElements.spotify = defaultRenderSpotifyEmbedElement;
         embedPlaceholderElements.spotify = defaultRenderSpotifyEmbedPlaceholderElement;
+      }
+
+      if (~withEmbeds.indexOf('googleMap')) {
+        embedElements.googleMap = defaultRenderGoogleMapEmbedElement;
+        embedPlaceholderElements.googleMap = defaultRenderGoogleMapEmbedPlaceholderElement;
       }
 
       elements.push(embed.createRenderElement(embedElements));
@@ -680,6 +698,9 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
           {~withEmbeds.indexOf('spotify') ? (
             <EmbedToolbarIcon icon={SpotifyIcon} controller={embed} provider="spotify" />
           ) : null}
+          {~withEmbeds.indexOf('googleMap') ? (
+            <EmbedToolbarIcon icon={GoogleMapIcon} controller={embed} provider="googleMap" />
+          ) : null}
           {withReadMore ? <ReadMoreToolbarIcon icon={ReadMoreIcon} controller={readMore} /> : null}
           {withHtmlDeserializer ? <HtmlImportToolbarIcon icon={HtmlIcon} controller={htmlDeserializer} /> : null}
           {withAlign ? (
@@ -801,6 +822,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
       if (~withEmbeds.indexOf('twitter')) embedElements.twitter = defaultRenderTwitterEmbedJsxSerializer;
       if (~withEmbeds.indexOf('podcastApple')) embedElements.podcastApple = defaultRenderPodcastAppleEmbedJsxSerializer;
       if (~withEmbeds.indexOf('spotify')) embedElements.spotify = defaultRenderSpotifyEmbedJsxSerializer;
+      if (~withEmbeds.indexOf('googleMap')) embedElements.googleMap = defaultRenderGoogleMapEmbedJsxSerializer;
 
       elements.push(
         createJsxSerializeEmbed({
@@ -898,7 +920,7 @@ export const Editor: Story = {
     withDivider: true,
     locale: 'Chinese',
     theme: 'Default',
-    withEmbeds: ['youtube', 'vimeo'],
+    withEmbeds: ['youtube', 'vimeo', 'googleMap'],
     withAlign: true,
     withBold: true,
     withItalic: true,
@@ -949,7 +971,7 @@ export const Editor: Story = {
     },
     withEmbeds: {
       name: 'Embed',
-      options: ['youtube', 'vimeo', 'instagram', 'facebook', 'twitter', 'podcastApple', 'spotify'],
+      options: ['youtube', 'vimeo', 'instagram', 'facebook', 'twitter', 'podcastApple', 'spotify', 'googleMap'],
       control: { type: 'inline-check' },
     },
     withAlign: {

@@ -22,6 +22,12 @@ export const enUS: LocaleDefinition = {
       hint: 'Imported html is converted to editor contents as much as possible, and texts in unknown tags are kept',
       confirmText: 'Import',
     },
+    googleMap: {
+      inputPlaceholder: 'Paste a place link, or the html copied from share > embed a map',
+      blockPlaceholder: 'Embed Google Map',
+      hint: 'Work with place links and embed map html from Google Maps',
+      confirmText: 'Embed Map',
+    },
     image: {
       captionInputPlaceholder: ' Type caption for image (optional)',
     },
@@ -100,6 +106,7 @@ export const enUS: LocaleDefinition = {
       italic: 'Italic',
       link: 'Link',
       orderedList: 'Ordered List',
+      googleMap: 'Google Map',
       paragraph: 'Paragraph',
       podcastApple: 'Podcast Apple',
       quote: 'Quote',

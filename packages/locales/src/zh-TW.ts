@@ -22,6 +22,12 @@ export const zhTW: LocaleDefinition = {
       hint: '匯入時會盡可能轉換為編輯器內容，無法辨識的標籤會保留其中的文字',
       confirmText: '匯入內容',
     },
+    googleMap: {
+      inputPlaceholder: '貼上地點連結，或「分享 > 嵌入地圖」複製的 HTML',
+      blockPlaceholder: '嵌入 Google 地圖',
+      hint: '適用於 Google 地圖的地點連結與嵌入地圖 HTML',
+      confirmText: '嵌入地圖',
+    },
     image: {
       captionInputPlaceholder: '請輸入圖片說明（選填）',
     },
@@ -100,6 +106,7 @@ export const zhTW: LocaleDefinition = {
       italic: 'Italic',
       link: 'Link',
       orderedList: 'Ordered List',
+      googleMap: 'Google Map',
       paragraph: 'Paragraph',
       podcastApple: 'Podcast Apple',
       quote: 'Quote',

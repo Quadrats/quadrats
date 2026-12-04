@@ -56,6 +56,14 @@ export function useEmbedTool<P extends string>(controller: ReactEmbed<P>, provid
           hint: locale.editor.twitter.tweet.hint,
         };
 
+      case 'googleMap':
+        return {
+          type: 'textarea',
+          placeholder: locale.editor.googleMap.inputPlaceholder,
+          confirmText: locale.editor.googleMap.confirmText,
+          hint: locale.editor.googleMap.hint,
+        };
+
       case 'podcastApple':
         return {
           type: 'input',

@@ -35,7 +35,7 @@ export function createReactList(options: CreateReactListOptions = {}): ReactList
               return Element.isElement(ancestor) && (ancestor.type === 'ol' || ancestor.type === 'ul');
             }).length;
 
-            if (depth >= core.labels) {
+            if (depth >= core.labels && !event.shiftKey) {
               return;
             }
 
