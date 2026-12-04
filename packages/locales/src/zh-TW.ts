@@ -18,9 +18,9 @@ export const zhTW: LocaleDefinition = {
       confirmText: '嵌入貼文',
     },
     googleMap: {
-      inputPlaceholder: '貼上連結，如 https://www.google.com/maps/...',
+      inputPlaceholder: '貼上地點連結，或「分享 > 嵌入地圖」複製的 HTML',
       blockPlaceholder: '嵌入 Google 地圖',
-      hint: '適用於 Google 地圖的地點連結',
+      hint: '適用於 Google 地圖的地點連結與嵌入地圖 HTML',
       confirmText: '嵌入地圖',
     },
     image: {

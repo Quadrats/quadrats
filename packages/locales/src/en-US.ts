@@ -18,9 +18,9 @@ export const enUS: LocaleDefinition = {
       confirmText: 'Embed Post',
     },
     googleMap: {
-      inputPlaceholder: 'Paste a link, e.g. https://www.google.com/maps/...',
+      inputPlaceholder: 'Paste a place link, or the html copied from share > embed a map',
       blockPlaceholder: 'Embed Google Map',
-      hint: 'Work with links from Google Maps places',
+      hint: 'Work with place links and embed map html from Google Maps',
       confirmText: 'Embed Map',
     },
     image: {

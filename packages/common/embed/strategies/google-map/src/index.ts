@@ -18,6 +18,20 @@ export const GoogleMapEmbedStrategy: GoogleMapEmbedStrategy = {
     const url = embedCode.trim();
 
     /**
+     * The html copied from google map share > embed a map,
+     * e.g. <iframe src="https://www.google.com/maps/embed?pb=..."></iframe>
+     */
+    if (url.startsWith('<')) {
+      const template = document.createElement('template');
+
+      template.innerHTML = url;
+
+      const src = template.content.querySelector('iframe')?.getAttribute('src');
+
+      return src && /^https:\/\/www\.google\.com\/maps\/embed\?/.test(src) ? { mapSrc: src } : undefined;
+    }
+
+    /**
      * The iframe src copied from google map share > embed a map.
      */
     if (/^https:\/\/www\.google\.com\/maps\/embed\?/.test(url)) {
