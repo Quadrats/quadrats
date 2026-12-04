@@ -58,7 +58,7 @@ export function useEmbedTool<P extends string>(controller: ReactEmbed<P>, provid
 
       case 'googleMap':
         return {
-          type: 'input',
+          type: 'textarea',
           placeholder: locale.editor.googleMap.inputPlaceholder,
           confirmText: locale.editor.googleMap.confirmText,
           hint: locale.editor.googleMap.hint,
