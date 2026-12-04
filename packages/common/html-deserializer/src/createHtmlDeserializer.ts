@@ -1,0 +1,247 @@
+import { createParagraphElement, Descendant, QuadratsElement, QuadratsText } from '@quadrats/core';
+import { BLOCKQUOTE_TYPE, BlockquoteElement } from '@quadrats/common/blockquote';
+import { BOLD_TYPE } from '@quadrats/common/bold';
+import { HEADING_TYPE, HeadingElement, HeadingLevel } from '@quadrats/common/heading';
+import { HIGHLIGHT_TYPE } from '@quadrats/common/highlight';
+import { ITALIC_TYPE } from '@quadrats/common/italic';
+import { LINK_TYPE, LinkElement } from '@quadrats/common/link';
+import { LIST_TYPES, ListElement } from '@quadrats/common/list';
+import { STRIKETHROUGH_TYPE } from '@quadrats/common/strikethrough';
+import { TABLE_TYPES } from '@quadrats/common/table';
+import { UNDERLINE_TYPE } from '@quadrats/common/underline';
+import { HtmlDeserializer, HtmlDeserializerElementCreator } from './typings';
+
+const SKIPPED_TAGS = ['script', 'style', 'meta', 'link', 'title', 'head', 'colgroup', 'col'];
+
+const isText = (node: Descendant): node is QuadratsText => 'text' in node;
+
+/**
+ * Inline nodes are texts and inline elements such as link.
+ */
+const isInline = (node: Descendant): boolean => isText(node) || (node as QuadratsElement).type === LINK_TYPE;
+
+/**
+ * Extract the inline descendants for elements which contain inline contents only,
+ * e.g. headings and blockquotes, and block boundaries are joined by `\n`.
+ */
+function flattenToInlines(nodes: Descendant[]): Descendant[] {
+  return nodes.reduce<Descendant[]>((inlines, node) => {
+    if (isInline(node)) {
+      inlines.push(node);
+    } else {
+      if (inlines.length) {
+        inlines.push({ text: '\n' });
+      }
+
+      inlines.push(...flattenToInlines((node as QuadratsElement).children as Descendant[]));
+    }
+
+    return inlines;
+  }, []);
+}
+
+/**
+ * Wrap each continuous inline run in a paragraph and keep block nodes in place.
+ */
+function groupInlinesIntoParagraphs(nodes: Descendant[]): Descendant[] {
+  const grouped: Descendant[] = [];
+  let inlineRun: Descendant[] = [];
+
+  const flush = () => {
+    if (inlineRun.length) {
+      grouped.push(createParagraphElement(inlineRun));
+      inlineRun = [];
+    }
+  };
+
+  nodes.forEach((node) => {
+    if (isInline(node)) {
+      inlineRun.push(node);
+    } else {
+      flush();
+      grouped.push(node);
+    }
+  });
+
+  flush();
+
+  return grouped;
+}
+
+function createHeadingCreator(level: HeadingLevel): HtmlDeserializerElementCreator {
+  return (_, children) =>
+    (children.length
+      ? ({ type: HEADING_TYPE, level, children: flattenToInlines(children) } satisfies HeadingElement)
+      : undefined);
+}
+
+function createListCreator(type: string): HtmlDeserializerElementCreator {
+  return (_, children) => {
+    const items = children.filter(child => !isInline(child));
+
+    return items.length ? ({ type, children: items } satisfies ListElement) : undefined;
+  };
+}
+
+function isElementTypeIn(node: Descendant, types: string[]): node is QuadratsElement {
+  return !isText(node) && types.includes((node as QuadratsElement).type);
+}
+
+/**
+ * Keep the children which are the given element types only,
+ * e.g. only rows are allowed in a table header or body.
+ */
+function createTableContainerCreator(type: string, childTypes: string[]): HtmlDeserializerElementCreator {
+  return (_, children) => {
+    const filtered = children.filter(child => isElementTypeIn(child, childTypes));
+
+    return filtered.length ? { type, children: filtered } : undefined;
+  };
+}
+
+const createTableCellElement: HtmlDeserializerElementCreator = (_, children) => ({
+  type: TABLE_TYPES.table_cell,
+  children: children.length ? groupInlinesIntoParagraphs(children) : [createParagraphElement()],
+});
+
+const defaultElementCreators: Record<string, HtmlDeserializerElementCreator> = {
+  p: (_, children) => (children.length ? groupInlinesIntoParagraphs(children) : undefined),
+  h1: createHeadingCreator(1),
+  h2: createHeadingCreator(2),
+  h3: createHeadingCreator(3),
+  h4: createHeadingCreator(4),
+  h5: createHeadingCreator(5),
+  h6: createHeadingCreator(6),
+  ul: createListCreator(LIST_TYPES.ul),
+  ol: createListCreator(LIST_TYPES.ol),
+  li: (_, children) => ({
+    type: LIST_TYPES.li,
+    children: children.length ? groupInlinesIntoParagraphs(children) : [createParagraphElement()],
+  } satisfies ListElement),
+  blockquote: (_, children) =>
+    (children.length
+      ? ({ type: BLOCKQUOTE_TYPE, children: flattenToInlines(children) } satisfies BlockquoteElement)
+      : undefined),
+  table: (_, children) => {
+    const sections = children.filter(child =>
+      isElementTypeIn(child, [TABLE_TYPES.table_header, TABLE_TYPES.table_body]));
+
+    if (!sections.length) {
+      return undefined;
+    }
+
+    return {
+      type: TABLE_TYPES.table,
+      children: [
+        { type: TABLE_TYPES.table_title, children: [{ text: '' }] },
+        { type: TABLE_TYPES.table_main, children: sections },
+      ],
+    };
+  },
+  thead: createTableContainerCreator(TABLE_TYPES.table_header, [TABLE_TYPES.table_row]),
+  tbody: createTableContainerCreator(TABLE_TYPES.table_body, [TABLE_TYPES.table_row]),
+  tfoot: createTableContainerCreator(TABLE_TYPES.table_body, [TABLE_TYPES.table_row]),
+  tr: createTableContainerCreator(TABLE_TYPES.table_row, [TABLE_TYPES.table_cell]),
+  th: createTableCellElement,
+  td: createTableCellElement,
+  caption: (_, children) => (children.length ? groupInlinesIntoParagraphs(children) : undefined),
+  figcaption: (_, children) => (children.length ? groupInlinesIntoParagraphs(children) : undefined),
+  a: (element, children) => {
+    const url = element.getAttribute('href');
+
+    /**
+     * Only safe protocols are accepted to prevent scripts like `javascript:`
+     * from being injected via pasted links.
+     */
+    if (!url || !/^(https?:|mailto:)/i.test(url.trim()) || !children.length) {
+      return undefined;
+    }
+
+    return { type: LINK_TYPE, url, children: children.filter(isText) } satisfies LinkElement;
+  },
+};
+
+const defaultMarkTags: Record<string, string> = {
+  b: BOLD_TYPE,
+  strong: BOLD_TYPE,
+  em: ITALIC_TYPE,
+  i: ITALIC_TYPE,
+  u: UNDERLINE_TYPE,
+  del: STRIKETHROUGH_TYPE,
+  s: STRIKETHROUGH_TYPE,
+  strike: STRIKETHROUGH_TYPE,
+  mark: HIGHLIGHT_TYPE,
+};
+
+export interface CreateHtmlDeserializerOptions {
+  /**
+   * Map of lowercase html tag name to the element creator, merged over the defaults.
+   */
+  elements?: Record<string, HtmlDeserializerElementCreator>;
+  /**
+   * Map of lowercase html tag name to the mark type applied on texts inside it,
+   * merged over the defaults, e.g. `{ strong: 'bold' }`.
+   */
+  marks?: Record<string, string>;
+}
+
+export function createHtmlDeserializer(options: CreateHtmlDeserializerOptions = {}): HtmlDeserializer {
+  const elementCreators = { ...defaultElementCreators, ...options.elements };
+  const markTags = { ...defaultMarkTags, ...options.marks };
+
+  function deserializeNode(node: Node, marks: Record<string, true>): Descendant[] {
+    if (node.nodeType === window.Node.TEXT_NODE) {
+      const text = node.textContent ?? '';
+
+      /**
+       * Skip the formatting whitespaces between tags.
+       */
+      if (!text.trim() && text.includes('\n')) {
+        return [];
+      }
+
+      return text ? [{ text: text.replace(/\s+/g, ' '), ...marks }] : [];
+    }
+
+    if (node.nodeType !== window.Node.ELEMENT_NODE) {
+      return [];
+    }
+
+    const element = node as HTMLElement;
+    const tag = element.tagName.toLowerCase();
+
+    if (SKIPPED_TAGS.includes(tag)) {
+      return [];
+    }
+
+    if (tag === 'br') {
+      return [{ text: '\n', ...marks }];
+    }
+
+    const markType = markTags[tag];
+    const nextMarks = markType ? { ...marks, [markType]: true as const } : marks;
+    const children = Array.from(element.childNodes).flatMap(child => deserializeNode(child, nextMarks));
+    const createElement = elementCreators[tag];
+
+    if (createElement) {
+      const created = createElement(element, children);
+
+      if (created) {
+        return Array.isArray(created) ? created : [created];
+      }
+    }
+
+    /**
+     * Unwrap the unknown tags and keep their children only.
+     */
+    return children;
+  }
+
+  return {
+    deserializeHtml: (html) => {
+      const { body } = new DOMParser().parseFromString(html, 'text/html');
+
+      return Array.from(body.childNodes).flatMap(node => deserializeNode(node, {}));
+    },
+  };
+}
