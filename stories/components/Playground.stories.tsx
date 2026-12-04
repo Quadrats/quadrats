@@ -893,7 +893,7 @@ export const Editor: Story = {
     withCarousel: true,
     withCard: true,
     withTable: true,
-    withBlockquote: false,
+    withBlockquote: true,
     withLists: ['ol', 'ul'],
     withDivider: true,
     locale: 'Chinese',

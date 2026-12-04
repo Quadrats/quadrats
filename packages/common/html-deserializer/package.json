@@ -6,10 +6,12 @@
       "blockquote",
       "bold",
       "heading",
+      "highlight",
       "italic",
       "link",
       "list",
       "strikethrough",
+      "table",
       "underline"
     ]
   }

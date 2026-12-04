@@ -2,14 +2,16 @@ import { createParagraphElement, Descendant, QuadratsElement, QuadratsText } fro
 import { BLOCKQUOTE_TYPE, BlockquoteElement } from '@quadrats/common/blockquote';
 import { BOLD_TYPE } from '@quadrats/common/bold';
 import { HEADING_TYPE, HeadingElement, HeadingLevel } from '@quadrats/common/heading';
+import { HIGHLIGHT_TYPE } from '@quadrats/common/highlight';
 import { ITALIC_TYPE } from '@quadrats/common/italic';
 import { LINK_TYPE, LinkElement } from '@quadrats/common/link';
 import { LIST_TYPES, ListElement } from '@quadrats/common/list';
 import { STRIKETHROUGH_TYPE } from '@quadrats/common/strikethrough';
+import { TABLE_TYPES } from '@quadrats/common/table';
 import { UNDERLINE_TYPE } from '@quadrats/common/underline';
 import { HtmlDeserializer, HtmlDeserializerElementCreator } from './typings';
 
-const SKIPPED_TAGS = ['script', 'style', 'meta', 'link', 'title', 'head'];
+const SKIPPED_TAGS = ['script', 'style', 'meta', 'link', 'title', 'head', 'colgroup', 'col'];
 
 const isText = (node: Descendant): node is QuadratsText => 'text' in node;
 
@@ -81,6 +83,27 @@ function createListCreator(type: string): HtmlDeserializerElementCreator {
   };
 }
 
+function isElementTypeIn(node: Descendant, types: string[]): node is QuadratsElement {
+  return !isText(node) && types.includes((node as QuadratsElement).type);
+}
+
+/**
+ * Keep the children which are the given element types only,
+ * e.g. only rows are allowed in a table header or body.
+ */
+function createTableContainerCreator(type: string, childTypes: string[]): HtmlDeserializerElementCreator {
+  return (_, children) => {
+    const filtered = children.filter(child => isElementTypeIn(child, childTypes));
+
+    return filtered.length ? { type, children: filtered } : undefined;
+  };
+}
+
+const createTableCellElement: HtmlDeserializerElementCreator = (_, children) => ({
+  type: TABLE_TYPES.table_cell,
+  children: children.length ? groupInlinesIntoParagraphs(children) : [createParagraphElement()],
+});
+
 const defaultElementCreators: Record<string, HtmlDeserializerElementCreator> = {
   p: (_, children) => (children.length ? groupInlinesIntoParagraphs(children) : undefined),
   h1: createHeadingCreator(1),
@@ -99,6 +122,30 @@ const defaultElementCreators: Record<string, HtmlDeserializerElementCreator> = {
     (children.length
       ? ({ type: BLOCKQUOTE_TYPE, children: flattenToInlines(children) } satisfies BlockquoteElement)
       : undefined),
+  table: (_, children) => {
+    const sections = children.filter(child =>
+      isElementTypeIn(child, [TABLE_TYPES.table_header, TABLE_TYPES.table_body]));
+
+    if (!sections.length) {
+      return undefined;
+    }
+
+    return {
+      type: TABLE_TYPES.table,
+      children: [
+        { type: TABLE_TYPES.table_title, children: [{ text: '' }] },
+        { type: TABLE_TYPES.table_main, children: sections },
+      ],
+    };
+  },
+  thead: createTableContainerCreator(TABLE_TYPES.table_header, [TABLE_TYPES.table_row]),
+  tbody: createTableContainerCreator(TABLE_TYPES.table_body, [TABLE_TYPES.table_row]),
+  tfoot: createTableContainerCreator(TABLE_TYPES.table_body, [TABLE_TYPES.table_row]),
+  tr: createTableContainerCreator(TABLE_TYPES.table_row, [TABLE_TYPES.table_cell]),
+  th: createTableCellElement,
+  td: createTableCellElement,
+  caption: (_, children) => (children.length ? groupInlinesIntoParagraphs(children) : undefined),
+  figcaption: (_, children) => (children.length ? groupInlinesIntoParagraphs(children) : undefined),
   a: (element, children) => {
     const url = element.getAttribute('href');
 
@@ -123,6 +170,7 @@ const defaultMarkTags: Record<string, string> = {
   del: STRIKETHROUGH_TYPE,
   s: STRIKETHROUGH_TYPE,
   strike: STRIKETHROUGH_TYPE,
+  mark: HIGHLIGHT_TYPE,
 };
 
 export interface CreateHtmlDeserializerOptions {
