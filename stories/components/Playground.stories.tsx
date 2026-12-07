@@ -36,6 +36,7 @@ import {
   Dance as DanceIcon,
   PodcastApple as PodcastAppleIcon,
   Spotify as SpotifyIcon,
+  Html as HtmlIcon,
   GoogleMap as GoogleMapIcon,
   AlignLeft as AlignLeftIcon,
   AlignCenter as AlignCenterIcon,
@@ -130,6 +131,8 @@ import { createReactLink } from '@quadrats/react/link';
 import { createReactList } from '@quadrats/react/list';
 import { createReactReadMore } from '@quadrats/react/read-more';
 import { createReactInputBlock } from '@quadrats/react/input-block';
+import { createReactHtmlDeserializer } from '@quadrats/react/html-deserializer';
+import { HtmlImportToolbarIcon } from '@quadrats/react/html-deserializer/toolbar';
 
 import { Toolbar, ToolbarGroupIcon, TOOLBAR_DIVIDER } from '@quadrats/react/toolbar';
 import { ToggleMarkToolbarIcon } from '@quadrats/react/toggle-mark/toolbar';
@@ -183,6 +186,7 @@ import JSONPretty from 'react-json-pretty';
 // Default
 const paragraph = createReactParagraph();
 const lineBreak = createReactLineBreak();
+const htmlDeserializer = createReactHtmlDeserializer();
 const indent = createReactIndent({ size: 2 });
 
 // Options
@@ -262,6 +266,7 @@ export interface PlaygroundEditorProps {
   withLink: boolean;
   withImage: boolean;
   withReadMore: boolean;
+  withHtmlDeserializer: boolean;
 }
 
 function PlaygroundEditor(props: PlaygroundEditorProps) {
@@ -288,6 +293,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
     withLink,
     withImage,
     withReadMore,
+    withHtmlDeserializer,
   } = props;
 
   const [needConfirmModal, setNeedConfirmModal] = useState<ConfirmModalConfig | null>(null);
@@ -362,7 +368,11 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
   const editor = useMemo(
     () =>
       (() => {
-        const editorWithOptions = [lineBreak.with, inputBlock.with];
+        // Composed first so plugins which handle pasted data specifically, e.g. image files
+        // and url to link, take precedence over the html deserializer.
+        const editorWithOptions = withHtmlDeserializer ? [htmlDeserializer.with] : [];
+
+        editorWithOptions.push(lineBreak.with, inputBlock.with);
 
         if (withTitles.length) editorWithOptions.push(heading.with);
         if (withAccordion) editorWithOptions.push(accordion.with);
@@ -398,6 +408,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
       link.with,
       withImage,
       withReadMore,
+      withHtmlDeserializer,
     ],
   );
 
@@ -691,6 +702,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
             <EmbedToolbarIcon icon={GoogleMapIcon} controller={embed} provider="googleMap" />
           ) : null}
           {withReadMore ? <ReadMoreToolbarIcon icon={ReadMoreIcon} controller={readMore} /> : null}
+          {withHtmlDeserializer ? <HtmlImportToolbarIcon icon={HtmlIcon} controller={htmlDeserializer} /> : null}
           {withAlign ? (
             <ToolbarGroupIcon icon={AlignLeftIcon}>
               <AlignToolbarIcon icon={AlignLeftIcon} controller={align} value="left" />
@@ -711,6 +723,7 @@ function PlaygroundEditor(props: PlaygroundEditorProps) {
       link,
       withImage,
       editor,
+      withHtmlDeserializer,
       withBlockquote,
       withTitles,
       heading,
@@ -902,7 +915,7 @@ export const Editor: Story = {
     withCarousel: true,
     withCard: true,
     withTable: true,
-    withBlockquote: false,
+    withBlockquote: true,
     withLists: ['ol', 'ul'],
     withDivider: true,
     locale: 'Chinese',
@@ -919,6 +932,7 @@ export const Editor: Story = {
     withLink: true,
     withImage: true,
     withReadMore: false,
+    withHtmlDeserializer: true,
   },
   argTypes: {
     withTitles: {
@@ -1003,6 +1017,10 @@ export const Editor: Story = {
     },
     withReadMore: {
       name: 'Read More',
+      control: { type: 'boolean' },
+    },
+    withHtmlDeserializer: {
+      name: 'HTML Paste',
       control: { type: 'boolean' },
     },
     locale: {

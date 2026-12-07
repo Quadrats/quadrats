@@ -75,4 +75,5 @@ export { SheetMusic } from './sheet-music';
 export { Drama } from './drama';
 export { Dance } from './dance';
 export { Upload } from './upload';
+export { Html } from './html';
 export { GoogleMap } from './google-map';

@@ -17,6 +17,11 @@ export const zhTW: LocaleDefinition = {
       hint: '適用於 Facebook 的貼文連結',
       confirmText: '嵌入貼文',
     },
+    htmlImport: {
+      inputPlaceholder: '貼上 HTML 原始碼',
+      hint: '匯入時會盡可能轉換為編輯器內容，無法辨識的標籤會保留其中的文字',
+      confirmText: '匯入內容',
+    },
     googleMap: {
       inputPlaceholder: '貼上地點連結，或「分享 > 嵌入地圖」複製的 HTML',
       blockPlaceholder: '嵌入 Google 地圖',
