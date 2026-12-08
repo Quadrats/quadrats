@@ -13,6 +13,18 @@ import { HtmlDeserializer, HtmlDeserializerElementCreator } from './typings';
 
 const SKIPPED_TAGS = ['script', 'style', 'meta', 'link', 'title', 'head', 'colgroup', 'col'];
 
+/**
+ * Html collapses ASCII whitespaces only, so non-breaking spaces (U+00A0) are kept.
+ */
+const COLLAPSIBLE_WHITESPACES = /[ \t\n\r\f]+/g;
+const COLLAPSIBLE_WHITESPACES_ONLY = /^[ \t\n\r\f]*$/;
+
+const PRESERVED_WHITE_SPACE_VALUES = ['pre', 'pre-wrap', 'break-spaces'];
+
+function isWhiteSpacePreserved(element: HTMLElement, tag: string): boolean {
+  return tag === 'pre' || PRESERVED_WHITE_SPACE_VALUES.includes(element.style.whiteSpace);
+}
+
 const isText = (node: Descendant): node is QuadratsText => 'text' in node;
 
 /**
@@ -235,18 +247,26 @@ export function createHtmlDeserializer(options: CreateHtmlDeserializerOptions = 
   const elementCreators = { ...defaultElementCreators, ...options.elements };
   const markTags = { ...defaultMarkTags, ...options.marks };
 
-  function deserializeNode(node: Node, marks: Marks): Descendant[] {
+  function deserializeNode(node: Node, marks: Marks, preserveWhiteSpace: boolean): Descendant[] {
     if (node.nodeType === window.Node.TEXT_NODE) {
       const text = node.textContent ?? '';
+
+      if (!text) {
+        return [];
+      }
+
+      if (preserveWhiteSpace) {
+        return [{ text, ...marks }];
+      }
 
       /**
        * Skip the formatting whitespaces between tags.
        */
-      if (!text.trim() && text.includes('\n')) {
+      if (COLLAPSIBLE_WHITESPACES_ONLY.test(text) && text.includes('\n')) {
         return [];
       }
 
-      return text ? [{ text: text.replace(/\s+/g, ' '), ...marks }] : [];
+      return [{ text: text.replace(COLLAPSIBLE_WHITESPACES, ' '), ...marks }];
     }
 
     if (node.nodeType !== window.Node.ELEMENT_NODE) {
@@ -265,7 +285,10 @@ export function createHtmlDeserializer(options: CreateHtmlDeserializerOptions = 
     }
 
     const nextMarks = resolveMarks(element, marks, getOwn(markTags, tag));
-    const children = Array.from(element.childNodes).flatMap(child => deserializeNode(child, nextMarks));
+    const nextPreserveWhiteSpace = preserveWhiteSpace || isWhiteSpacePreserved(element, tag);
+    const children = Array.from(element.childNodes).flatMap(child =>
+      deserializeNode(child, nextMarks, nextPreserveWhiteSpace));
+
     const createElement = getOwn(elementCreators, tag);
 
     if (createElement) {
@@ -286,7 +309,7 @@ export function createHtmlDeserializer(options: CreateHtmlDeserializerOptions = 
     deserializeHtml: (html) => {
       const { body } = new DOMParser().parseFromString(html, 'text/html');
 
-      return Array.from(body.childNodes).flatMap(node => deserializeNode(node, {}));
+      return Array.from(body.childNodes).flatMap(node => deserializeNode(node, {}, false));
     },
   };
 }
