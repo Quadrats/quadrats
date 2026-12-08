@@ -1,4 +1,4 @@
-import { Transforms } from '@quadrats/core';
+import { Editor, Transforms } from '@quadrats/core';
 import { createHtmlDeserializer, CreateHtmlDeserializerOptions } from '@quadrats/common/html-deserializer';
 import { ReactHtmlDeserializer } from './typings';
 
@@ -9,10 +9,10 @@ export function createReactHtmlDeserializer(options: CreateReactHtmlDeserializer
 
   return {
     ...core,
-    with(editor) {
+    with<T extends Editor>(editor: T): T {
       const { insertData } = editor;
 
-      editor.insertData = (data) => {
+      editor.insertData = (data): void => {
         const html = data.getData('text/html');
 
         /**
