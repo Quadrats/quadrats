@@ -1,4 +1,4 @@
-import { createParagraphElement, Descendant, PARAGRAPH_TYPE, QuadratsElement, QuadratsText } from '@quadrats/core';
+import { PARAGRAPH_TYPE, QuadratsElement, QuadratsText } from '@quadrats/core';
 import { BLOCKQUOTE_TYPE, BlockquoteElement } from '@quadrats/common/blockquote';
 import { BOLD_TYPE } from '@quadrats/common/bold';
 import { HEADING_TYPE, HeadingElement, HeadingLevel } from '@quadrats/common/heading';
@@ -9,7 +9,7 @@ import { LIST_TYPES, ListElement } from '@quadrats/common/list';
 import { STRIKETHROUGH_TYPE } from '@quadrats/common/strikethrough';
 import { TABLE_TYPES } from '@quadrats/common/table';
 import { UNDERLINE_TYPE } from '@quadrats/common/underline';
-import { HtmlDeserializer, HtmlDeserializerElementCreator } from './typings';
+import { HtmlDeserializedNode, HtmlDeserializer, HtmlDeserializerElementCreator } from './typings';
 
 const SKIPPED_TAGS = ['script', 'style', 'meta', 'link', 'title', 'head', 'colgroup', 'col'];
 
@@ -24,7 +24,11 @@ function isWhiteSpacePreserved(element: HTMLElement, tag: string): boolean {
   return tag === 'pre' || PRESERVED_WHITE_SPACE_VALUES.includes(element.style.whiteSpace);
 }
 
-const isText = (node: Descendant): node is QuadratsText => 'text' in node;
+const isText = (node: HtmlDeserializedNode): node is QuadratsText => 'text' in node;
+
+function createParagraphElement(children: HtmlDeserializedNode[] = [{ text: '' }]): QuadratsElement {
+  return { type: PARAGRAPH_TYPE, children };
+}
 
 /**
  * Look up own properties only, so tag names such as `constructor` never resolve
@@ -75,21 +79,21 @@ function resolveMarks(element: HTMLElement, marks: Marks, markType: string | und
 /**
  * Inline nodes are texts and inline elements such as link.
  */
-const isInline = (node: Descendant): boolean => isText(node) || (node as QuadratsElement).type === LINK_TYPE;
+const isInline = (node: HtmlDeserializedNode): boolean => isText(node) || (node as QuadratsElement).type === LINK_TYPE;
 
 /**
  * Extract the inline descendants for elements which contain inline contents only,
  * e.g. headings and blockquotes, and block boundaries are joined by `\n`.
  */
-function flattenToInlines(nodes: Descendant[]): Descendant[] {
-  return nodes.reduce<Descendant[]>((inlines, node) => {
+function flattenToInlines(nodes: HtmlDeserializedNode[]): HtmlDeserializedNode[] {
+  return nodes.reduce<HtmlDeserializedNode[]>((inlines, node) => {
     if (isInline(node)) {
       return [...inlines, node];
     }
 
-    const separator: Descendant[] = inlines.length ? [{ text: '\n' }] : [];
+    const separator: HtmlDeserializedNode[] = inlines.length ? [{ text: '\n' }] : [];
 
-    return [...inlines, ...separator, ...flattenToInlines((node as QuadratsElement).children as Descendant[])];
+    return [...inlines, ...separator, ...flattenToInlines((node as QuadratsElement).children)];
   }, []);
 }
 
@@ -97,29 +101,29 @@ function flattenToInlines(nodes: Descendant[]): Descendant[] {
  * Wrap each continuous inline run in a paragraph and keep block nodes in place.
  */
 interface InlineGrouping {
-  readonly grouped: readonly Descendant[];
-  readonly inlineRun: readonly Descendant[];
+  readonly grouped: readonly HtmlDeserializedNode[];
+  readonly inlineRun: readonly HtmlDeserializedNode[];
 }
 
-function flushInlineRun({ grouped, inlineRun }: InlineGrouping): readonly Descendant[] {
+function flushInlineRun({ grouped, inlineRun }: InlineGrouping): readonly HtmlDeserializedNode[] {
   return inlineRun.length ? [...grouped, createParagraphElement([...inlineRun])] : grouped;
 }
 
 const LINE_BREAK = '\n';
 
-const isBlankText = (node: Descendant): boolean => isText(node) && !node.text.trim();
+const isBlankText = (node: HtmlDeserializedNode): boolean => isText(node) && !node.text.trim();
 
 /**
  * A paragraph which contains line breaks only, e.g. from a `<br>` between blocks.
  */
-const isLineBreakOnlyParagraph = (node: Descendant): boolean =>
+const isLineBreakOnlyParagraph = (node: HtmlDeserializedNode): boolean =>
   !isText(node)
   && (node as QuadratsElement).type === PARAGRAPH_TYPE
-  && ((node as QuadratsElement).children as Descendant[]).every(
+  && ((node as QuadratsElement).children as HtmlDeserializedNode[]).every(
     child => isText(child) && !child.text.replace(/\n/g, ''),
   );
 
-function groupInlinesIntoParagraphs(nodes: Descendant[]): Descendant[] {
+function groupInlinesIntoParagraphs(nodes: HtmlDeserializedNode[]): HtmlDeserializedNode[] {
   const grouping = nodes.reduce<InlineGrouping>(
     (current, node) =>
       (isInline(node)
@@ -146,7 +150,7 @@ function createListCreator(type: string): HtmlDeserializerElementCreator {
   };
 }
 
-function isElementTypeIn(node: Descendant, types: string[]): node is QuadratsElement {
+function isElementTypeIn(node: HtmlDeserializedNode, types: string[]): node is QuadratsElement {
   return !isText(node) && types.includes((node as QuadratsElement).type);
 }
 
@@ -261,7 +265,7 @@ export function createHtmlDeserializer(options: CreateHtmlDeserializerOptions = 
   const elementCreators = { ...defaultElementCreators, ...options.elements };
   const markTags = { ...defaultMarkTags, ...options.marks };
 
-  function deserializeNode(node: Node, marks: Marks, preserveWhiteSpace: boolean): Descendant[] {
+  function deserializeNode(node: Node, marks: Marks, preserveWhiteSpace: boolean): HtmlDeserializedNode[] {
     if (node.nodeType === window.Node.TEXT_NODE) {
       const text = node.textContent ?? '';
 
@@ -320,7 +324,7 @@ export function createHtmlDeserializer(options: CreateHtmlDeserializerOptions = 
   }
 
   return {
-    deserializeHtml: (html): Descendant[] => {
+    deserializeHtml: (html): HtmlDeserializedNode[] => {
       const { body } = new DOMParser().parseFromString(html, 'text/html');
       const nodes = Array.from(body.childNodes).flatMap(node => deserializeNode(node, {}, false));
 
