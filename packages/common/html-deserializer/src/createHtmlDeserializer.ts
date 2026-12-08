@@ -1,4 +1,4 @@
-import { createParagraphElement, Descendant, QuadratsElement, QuadratsText } from '@quadrats/core';
+import { createParagraphElement, Descendant, PARAGRAPH_TYPE, QuadratsElement, QuadratsText } from '@quadrats/core';
 import { BLOCKQUOTE_TYPE, BlockquoteElement } from '@quadrats/common/blockquote';
 import { BOLD_TYPE } from '@quadrats/common/bold';
 import { HEADING_TYPE, HeadingElement, HeadingLevel } from '@quadrats/common/heading';
@@ -17,7 +17,6 @@ const SKIPPED_TAGS = ['script', 'style', 'meta', 'link', 'title', 'head', 'colgr
  * Html collapses ASCII whitespaces only, so non-breaking spaces (U+00A0) are kept.
  */
 const COLLAPSIBLE_WHITESPACES = /[ \t\n\r\f]+/g;
-const COLLAPSIBLE_WHITESPACES_ONLY = /^[ \t\n\r\f]*$/;
 
 const PRESERVED_WHITE_SPACE_VALUES = ['pre', 'pre-wrap', 'break-spaces'];
 
@@ -105,6 +104,20 @@ interface InlineGrouping {
 function flushInlineRun({ grouped, inlineRun }: InlineGrouping): readonly Descendant[] {
   return inlineRun.length ? [...grouped, createParagraphElement([...inlineRun])] : grouped;
 }
+
+const LINE_BREAK = '\n';
+
+const isBlankText = (node: Descendant): boolean => isText(node) && !node.text.trim();
+
+/**
+ * A paragraph which contains line breaks only, e.g. from a `<br>` between blocks.
+ */
+const isLineBreakOnlyParagraph = (node: Descendant): boolean =>
+  !isText(node)
+  && (node as QuadratsElement).type === PARAGRAPH_TYPE
+  && ((node as QuadratsElement).children as Descendant[]).every(
+    child => isText(child) && !child.text.replace(/\n/g, ''),
+  );
 
 function groupInlinesIntoParagraphs(nodes: Descendant[]): Descendant[] {
   const grouping = nodes.reduce<InlineGrouping>(
@@ -261,9 +274,9 @@ export function createHtmlDeserializer(options: CreateHtmlDeserializerOptions = 
       }
 
       /**
-       * Skip the formatting whitespaces between tags.
+       * Skip the formatting whitespaces between tags, which may contain `&nbsp;` from sources like Word.
        */
-      if (COLLAPSIBLE_WHITESPACES_ONLY.test(text) && text.includes('\n')) {
+      if (!text.trim() && text.includes('\n')) {
         return [];
       }
 
@@ -312,11 +325,21 @@ export function createHtmlDeserializer(options: CreateHtmlDeserializerOptions = 
       const nodes = Array.from(body.childNodes).flatMap(node => deserializeNode(node, {}, false));
 
       /**
-       * Inline nodes mixed with blocks at the top level are wrapped in paragraphs,
-       * otherwise inserting the fragment moves them after the blocks.
        * A fragment of inline nodes only is kept to be inserted into the current block.
        */
-      return nodes.every(isInline) ? nodes : groupInlinesIntoParagraphs(nodes);
+      if (nodes.every(isInline)) {
+        return nodes;
+      }
+
+      /**
+       * Inline nodes mixed with blocks at the top level are wrapped in paragraphs,
+       * otherwise inserting the fragment moves them after the blocks.
+       * Blank texts between blocks are dropped, and line breaks only become an empty paragraph.
+       */
+      const meaningfulNodes = nodes.filter(node => !isBlankText(node) || (node as QuadratsText).text === LINE_BREAK);
+
+      return groupInlinesIntoParagraphs(meaningfulNodes).map(node =>
+        (isLineBreakOnlyParagraph(node) ? createParagraphElement() : node));
     },
   };
 }
