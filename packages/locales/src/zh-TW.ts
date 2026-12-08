@@ -4,6 +4,7 @@ export const zhTW: LocaleDefinition = {
   locale: 'zh-TW',
   editor: {
     placeholder: '請在此輸入內容',
+    escapeHint: '在編輯器中 Tab 鍵用於縮排，先按 Esc 再按 Tab 或 Shift+Tab 可離開編輯器',
     cancel: '取消',
     confirm: '確認',
     embedTitle: '嵌入連結',
