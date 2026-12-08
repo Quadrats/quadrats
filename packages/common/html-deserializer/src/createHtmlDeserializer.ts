@@ -85,45 +85,37 @@ const isInline = (node: Descendant): boolean => isText(node) || (node as Quadrat
 function flattenToInlines(nodes: Descendant[]): Descendant[] {
   return nodes.reduce<Descendant[]>((inlines, node) => {
     if (isInline(node)) {
-      inlines.push(node);
-    } else {
-      if (inlines.length) {
-        inlines.push({ text: '\n' });
-      }
-
-      inlines.push(...flattenToInlines((node as QuadratsElement).children as Descendant[]));
+      return [...inlines, node];
     }
 
-    return inlines;
+    const separator: Descendant[] = inlines.length ? [{ text: '\n' }] : [];
+
+    return [...inlines, ...separator, ...flattenToInlines((node as QuadratsElement).children as Descendant[])];
   }, []);
 }
 
 /**
  * Wrap each continuous inline run in a paragraph and keep block nodes in place.
  */
+interface InlineGrouping {
+  readonly grouped: readonly Descendant[];
+  readonly inlineRun: readonly Descendant[];
+}
+
+function flushInlineRun({ grouped, inlineRun }: InlineGrouping): readonly Descendant[] {
+  return inlineRun.length ? [...grouped, createParagraphElement([...inlineRun])] : grouped;
+}
+
 function groupInlinesIntoParagraphs(nodes: Descendant[]): Descendant[] {
-  const grouped: Descendant[] = [];
-  let inlineRun: Descendant[] = [];
+  const grouping = nodes.reduce<InlineGrouping>(
+    (current, node) =>
+      (isInline(node)
+        ? { grouped: current.grouped, inlineRun: [...current.inlineRun, node] }
+        : { grouped: [...flushInlineRun(current), node], inlineRun: [] }),
+    { grouped: [], inlineRun: [] },
+  );
 
-  const flush = () => {
-    if (inlineRun.length) {
-      grouped.push(createParagraphElement(inlineRun));
-      inlineRun = [];
-    }
-  };
-
-  nodes.forEach((node) => {
-    if (isInline(node)) {
-      inlineRun.push(node);
-    } else {
-      flush();
-      grouped.push(node);
-    }
-  });
-
-  flush();
-
-  return grouped;
+  return [...flushInlineRun(grouping)];
 }
 
 function createHeadingCreator(level: HeadingLevel): HtmlDeserializerElementCreator {
