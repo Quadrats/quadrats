@@ -18,12 +18,22 @@ function PodcastAppleEmbedElementBlock(props: PodcastAppleProps): ReactElement {
       hint={locale.editor.podcastApple.hint}
       confirmText={locale.editor.podcastApple.confirmText}
       onConfirm={(editor, path, value) => {
+        const data = PodcastAppleEmbedStrategy.serialize(value);
+
+        /**
+         * Keep the current embed when the input cannot be parsed,
+         * otherwise the element becomes invalid and is removed by normalization.
+         */
+        if (!data) {
+          return;
+        }
+
         Transforms.setNodes(
           editor,
           { ...props.element,
-            embedType: PodcastAppleEmbedStrategy.serialize(value)?.embedType,
-            language: PodcastAppleEmbedStrategy.serialize(value)?.language,
-            contextId: PodcastAppleEmbedStrategy.serialize(value)?.contextId,
+            embedType: data.embedType,
+            language: data.language,
+            contextId: data.contextId,
           } as PodcastAppleEmbedElement,
           { at: path },
         );

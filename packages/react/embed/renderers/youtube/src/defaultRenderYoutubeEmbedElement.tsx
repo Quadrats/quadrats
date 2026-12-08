@@ -18,9 +18,19 @@ function YoutubeEmbedElementBlock(props: VideoIframeProps<YoutubeEmbedElement>):
       hint={locale.editor.youtube.hint}
       confirmText={locale.editor.youtube.confirmText}
       onConfirm={(editor, path, value) => {
+        const data = YoutubeEmbedStrategy.serialize(value);
+
+        /**
+         * Keep the current embed when the input cannot be parsed,
+         * otherwise the element becomes invalid and is removed by normalization.
+         */
+        if (!data) {
+          return;
+        }
+
         Transforms.setNodes(
           editor,
-          { ...props.element, videoId: YoutubeEmbedStrategy.serialize(value)?.videoId  } as YoutubeEmbedElement,
+          { ...props.element, videoId: data.videoId  } as YoutubeEmbedElement,
           { at: path },
         );
       }}

@@ -18,12 +18,22 @@ function TwitterEmbedElementBlock(props: TwitterProps): ReactElement {
       hint={locale.editor.twitter.tweet.hint}
       confirmText={locale.editor.twitter.tweet.confirmText}
       onConfirm={(editor, path, value) => {
+        const data = TwitterEmbedStrategy.serialize(value);
+
+        /**
+         * Keep the current embed when the input cannot be parsed,
+         * otherwise the element becomes invalid and is removed by normalization.
+         */
+        if (!data) {
+          return;
+        }
+
         Transforms.setNodes(
           editor,
           {
             ...props.element,
-            embedType: TwitterEmbedStrategy.serialize(value)?.embedType,
-            tweetId: TwitterEmbedStrategy.serialize(value)?.tweetId,
+            embedType: data.embedType,
+            tweetId: data.tweetId,
           } as TwitterEmbedElement,
           { at: path },
         );

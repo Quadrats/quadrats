@@ -18,9 +18,19 @@ function InstagramEmbedElementBlock(props: InstagramProps): ReactElement {
       hint={locale.editor.instagram.hint}
       confirmText={locale.editor.instagram.confirmText}
       onConfirm={(editor, path, value) => {
+        const data = InstagramEmbedStrategy.serialize(value);
+
+        /**
+         * Keep the current embed when the input cannot be parsed,
+         * otherwise the element becomes invalid and is removed by normalization.
+         */
+        if (!data) {
+          return;
+        }
+
         Transforms.setNodes(
           editor,
-          { ...props.element, url: InstagramEmbedStrategy.serialize(value)?.url  } as InstagramEmbedElement,
+          { ...props.element, url: data.url  } as InstagramEmbedElement,
           { at: path },
         );
       }}

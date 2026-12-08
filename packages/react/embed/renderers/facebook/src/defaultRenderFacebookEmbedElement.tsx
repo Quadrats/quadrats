@@ -19,14 +19,24 @@ function FacebookEmbedElementBlock(props: FacebookProps): ReactElement {
       confirmText={locale.editor.facebook.confirmText}
       type="textarea"
       onConfirm={(editor, path, value) => {
+        const data = FacebookEmbedStrategy.serialize(value);
+
+        /**
+         * Keep the current embed when the input cannot be parsed,
+         * otherwise the element becomes invalid and is removed by normalization.
+         */
+        if (!data) {
+          return;
+        }
+
         Transforms.setNodes(
           editor,
           {
             ...props.element,
-            url: FacebookEmbedStrategy.serialize(value)?.url,
-            width: FacebookEmbedStrategy.serialize(value)?.width,
-            height: FacebookEmbedStrategy.serialize(value)?.height,
-            embedType: FacebookEmbedStrategy.serialize(value)?.embedType,
+            url: data.url,
+            width: data.width,
+            height: data.height,
+            embedType: data.embedType,
           } as FacebookEmbedElement,
           { at: path },
         );

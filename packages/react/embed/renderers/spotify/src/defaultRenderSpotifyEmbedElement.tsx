@@ -18,11 +18,21 @@ function SpotifyEmbedElementBlock(props: SpotifyProps): ReactElement {
       hint={locale.editor.spotify.hint}
       confirmText={locale.editor.spotify.confirmText}
       onConfirm={(editor, path, value) => {
+        const data = SpotifyEmbedStrategy.serialize(value);
+
+        /**
+         * Keep the current embed when the input cannot be parsed,
+         * otherwise the element becomes invalid and is removed by normalization.
+         */
+        if (!data) {
+          return;
+        }
+
         Transforms.setNodes(
           editor,
           { ...props.element,
-            embedType: SpotifyEmbedStrategy.serialize(value)?.embedType,
-            contextId: SpotifyEmbedStrategy.serialize(value)?.contextId,
+            embedType: data.embedType,
+            contextId: data.contextId,
           } as SpotifyEmbedElement,
           { at: path },
         );

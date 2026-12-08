@@ -18,9 +18,19 @@ function VimeoEmbedElementBlock(props: VideoIframeProps<VimeoEmbedElement>): Rea
       hint={locale.editor.vimeo.hint}
       confirmText={locale.editor.vimeo.confirmText}
       onConfirm={(editor, path, value) => {
+        const data = VimeoEmbedStrategy.serialize(value);
+
+        /**
+         * Keep the current embed when the input cannot be parsed,
+         * otherwise the element becomes invalid and is removed by normalization.
+         */
+        if (!data) {
+          return;
+        }
+
         Transforms.setNodes(
           editor,
-          { ...props.element, videoId: VimeoEmbedStrategy.serialize(value)?.videoId  } as VimeoEmbedElement,
+          { ...props.element, videoId: data.videoId  } as VimeoEmbedElement,
           { at: path },
         );
       }}

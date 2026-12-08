@@ -18,9 +18,19 @@ function GoogleMapEmbedElementBlock(props: VideoIframeProps<GoogleMapEmbedElemen
       hint={locale.editor.googleMap.hint}
       confirmText={locale.editor.googleMap.confirmText}
       onConfirm={(editor, path, value) => {
+        const data = GoogleMapEmbedStrategy.serialize(value);
+
+        /**
+         * Keep the current embed when the input cannot be parsed,
+         * otherwise the element becomes invalid and is removed by normalization.
+         */
+        if (!data) {
+          return;
+        }
+
         Transforms.setNodes(
           editor,
-          { ...props.element, mapSrc: GoogleMapEmbedStrategy.serialize(value)?.mapSrc } as GoogleMapEmbedElement,
+          { ...props.element, mapSrc: data.mapSrc } as GoogleMapEmbedElement,
           { at: path },
         );
       }}
