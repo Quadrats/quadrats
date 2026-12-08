@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactElement } from 'react';
 import { Transforms } from '@quadrats/core';
 import { useLocale } from '@quadrats/react';
 import { Icon } from '@quadrats/react/components';
@@ -7,7 +7,7 @@ import Facebook, { FacebookProps } from './components/Facebook';
 import { FacebookEmbedElement, FacebookEmbedStrategy } from '@quadrats/common/embed/strategies/facebook';
 import { BaseEmbedElement, BaseEmbedElementWithoutToolbar } from '@quadrats/react/embed/renderers/base';
 
-export const defaultRenderFacebookEmbedElement = (props: FacebookProps) => {
+function FacebookEmbedElementBlock(props: FacebookProps): ReactElement {
   const { element } = props;
   const locale = useLocale();
 
@@ -35,9 +35,9 @@ export const defaultRenderFacebookEmbedElement = (props: FacebookProps) => {
       {toolbarElement => <Facebook {...props} toolbarElement={toolbarElement} />}
     </BaseEmbedElement>
   );
-};
+}
 
-export const defaultRenderFacebookEmbedPlaceholderElement = () => {
+function FacebookEmbedPlaceholderBlock(): ReactElement {
   const locale = useLocale();
 
   return (
@@ -68,9 +68,15 @@ export const defaultRenderFacebookEmbedPlaceholderElement = () => {
       </div>
     </div>
   );
-};
+}
 
-export const defaultRenderFacebookEmbedJsxSerializer = (props: FacebookProps) => {
+export const defaultRenderFacebookEmbedElement = (props: FacebookProps): ReactElement => (
+  <FacebookEmbedElementBlock {...props} />
+);
+
+export const defaultRenderFacebookEmbedPlaceholderElement = (): ReactElement => <FacebookEmbedPlaceholderBlock />;
+
+export const defaultRenderFacebookEmbedJsxSerializer = (props: FacebookProps): ReactElement => {
   const { element } = props;
 
   return (

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactElement } from 'react';
 import { Transforms } from '@quadrats/core';
 import { useLocale } from '@quadrats/react';
 import { Icon } from '@quadrats/react/components';
@@ -7,7 +7,7 @@ import { VimeoEmbedElement, VimeoEmbedStrategy } from '@quadrats/common/embed/st
 import { VideoIframe, VideoIframeProps } from '@quadrats/react/embed';
 import { BaseEmbedElement, BaseEmbedElementWithoutToolbar } from '@quadrats/react/embed/renderers/base';
 
-export const defaultRenderVimeoEmbedElement = (props: VideoIframeProps<VimeoEmbedElement>) => {
+function VimeoEmbedElementBlock(props: VideoIframeProps<VimeoEmbedElement>): ReactElement {
   const { element } = props;
   const locale = useLocale();
 
@@ -28,9 +28,9 @@ export const defaultRenderVimeoEmbedElement = (props: VideoIframeProps<VimeoEmbe
       {toolbarElement => <VideoIframe {...props} toolbarElement={toolbarElement} />}
     </BaseEmbedElement>
   );
-};
+}
 
-export const defaultRenderVimeoEmbedPlaceholderElement = () => {
+function VimeoEmbedPlaceholderBlock(): ReactElement {
   const locale = useLocale();
 
   return (
@@ -39,9 +39,15 @@ export const defaultRenderVimeoEmbedPlaceholderElement = () => {
       <p className="qdr-embed__placeholder__title">{locale.editor.vimeo.blockPlaceholder}</p>
     </div>
   );
-};
+}
 
-export const defaultRenderVimeoEmbedJsxSerializer = (props: VideoIframeProps<VimeoEmbedElement>) => {
+export const defaultRenderVimeoEmbedElement = (props: VideoIframeProps<VimeoEmbedElement>): ReactElement => (
+  <VimeoEmbedElementBlock {...props} />
+);
+
+export const defaultRenderVimeoEmbedPlaceholderElement = (): ReactElement => <VimeoEmbedPlaceholderBlock />;
+
+export const defaultRenderVimeoEmbedJsxSerializer = (props: VideoIframeProps<VimeoEmbedElement>): ReactElement => {
   const { element } = props;
 
   return (

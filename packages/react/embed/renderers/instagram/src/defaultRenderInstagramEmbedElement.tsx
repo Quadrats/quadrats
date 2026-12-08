@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactElement } from 'react';
 import { Transforms } from '@quadrats/core';
 import { useLocale } from '@quadrats/react';
 import { Icon } from '@quadrats/react/components';
@@ -7,7 +7,7 @@ import { InstagramEmbedElement, InstagramEmbedStrategy } from '@quadrats/common/
 import Instagram, { InstagramProps } from './components/Instagram';
 import { BaseEmbedElement, BaseEmbedElementWithoutToolbar } from '@quadrats/react/embed/renderers/base';
 
-export const defaultRenderInstagramEmbedElement = (props: InstagramProps) => {
+function InstagramEmbedElementBlock(props: InstagramProps): ReactElement {
   const { element } = props;
   const locale = useLocale();
 
@@ -28,9 +28,9 @@ export const defaultRenderInstagramEmbedElement = (props: InstagramProps) => {
       {toolbarElement => <Instagram {...props} toolbarElement={toolbarElement} />}
     </BaseEmbedElement>
   );
-};
+}
 
-export const defaultRenderInstagramEmbedPlaceholderElement = () => {
+function InstagramEmbedPlaceholderBlock(): ReactElement {
   const locale = useLocale();
 
   return (
@@ -61,9 +61,15 @@ export const defaultRenderInstagramEmbedPlaceholderElement = () => {
       </div>
     </div>
   );
-};
+}
 
-export const defaultRenderInstagramEmbedJsxSerializer = (props: InstagramProps) => {
+export const defaultRenderInstagramEmbedElement = (props: InstagramProps): ReactElement => (
+  <InstagramEmbedElementBlock {...props} />
+);
+
+export const defaultRenderInstagramEmbedPlaceholderElement = (): ReactElement => <InstagramEmbedPlaceholderBlock />;
+
+export const defaultRenderInstagramEmbedJsxSerializer = (props: InstagramProps): ReactElement => {
   const { element } = props;
 
   return (

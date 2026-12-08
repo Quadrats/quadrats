@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactElement } from 'react';
 import { Transforms } from '@quadrats/core';
 import { useLocale } from '@quadrats/react';
 import { Icon } from '@quadrats/react/components';
@@ -7,7 +7,7 @@ import { TwitterEmbedElement, TwitterEmbedStrategy } from '@quadrats/common/embe
 import Twitter, { TwitterProps } from './components/Twitter';
 import { BaseEmbedElement, BaseEmbedElementWithoutToolbar } from '@quadrats/react/embed/renderers/base';
 
-export const defaultRenderTwitterEmbedElement = (props: TwitterProps) => {
+function TwitterEmbedElementBlock(props: TwitterProps): ReactElement {
   const { element } = props;
   const locale = useLocale();
 
@@ -32,9 +32,9 @@ export const defaultRenderTwitterEmbedElement = (props: TwitterProps) => {
       {toolbarElement => <Twitter {...props} toolbarElement={toolbarElement} />}
     </BaseEmbedElement>
   );
-};
+}
 
-export const defaultRenderTwitterEmbedPlaceholderElement = () => {
+function TwitterEmbedPlaceholderBlock(): ReactElement {
   const locale = useLocale();
 
   return (
@@ -65,9 +65,15 @@ export const defaultRenderTwitterEmbedPlaceholderElement = () => {
       </div>
     </div>
   );
-};
+}
 
-export const defaultRenderTwitterEmbedJsxSerializer = (props: TwitterProps) => {
+export const defaultRenderTwitterEmbedElement = (props: TwitterProps): ReactElement => (
+  <TwitterEmbedElementBlock {...props} />
+);
+
+export const defaultRenderTwitterEmbedPlaceholderElement = (): ReactElement => <TwitterEmbedPlaceholderBlock />;
+
+export const defaultRenderTwitterEmbedJsxSerializer = (props: TwitterProps): ReactElement => {
   const { element } = props;
 
   return (
