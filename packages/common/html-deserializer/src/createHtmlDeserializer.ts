@@ -16,6 +16,14 @@ const SKIPPED_TAGS = ['script', 'style', 'meta', 'link', 'title', 'head', 'colgr
 const isText = (node: Descendant): node is QuadratsText => 'text' in node;
 
 /**
+ * Look up own properties only, so tag names such as `constructor` never resolve
+ * to members inherited from `Object.prototype`.
+ */
+function getOwn<T>(record: Readonly<Record<string, T>>, key: string): T | undefined {
+  return Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined;
+}
+
+/**
  * Inline nodes are texts and inline elements such as link.
  */
 const isInline = (node: Descendant): boolean => isText(node) || (node as QuadratsElement).type === LINK_TYPE;
@@ -218,10 +226,10 @@ export function createHtmlDeserializer(options: CreateHtmlDeserializerOptions = 
       return [{ text: '\n', ...marks }];
     }
 
-    const markType = markTags[tag];
+    const markType = getOwn(markTags, tag);
     const nextMarks = markType ? { ...marks, [markType]: true as const } : marks;
     const children = Array.from(element.childNodes).flatMap(child => deserializeNode(child, nextMarks));
-    const createElement = elementCreators[tag];
+    const createElement = getOwn(elementCreators, tag);
 
     if (createElement) {
       const created = createElement(element, children);
