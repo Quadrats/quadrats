@@ -157,6 +157,15 @@ function createTableContainerCreator(type: string, childTypes: string[]): HtmlDe
   };
 }
 
+/**
+ * The caption of a table becomes the plain text of its table title.
+ */
+function getTableCaptionText(table: HTMLElement): string {
+  const caption = Array.from(table.children).find(child => child.tagName.toLowerCase() === 'caption');
+
+  return (caption?.textContent ?? '').replace(COLLAPSIBLE_WHITESPACES, ' ').trim();
+}
+
 const createTableCellElement: HtmlDeserializerElementCreator = (_, children) => ({
   type: TABLE_TYPES.table_cell,
   children: children.length ? groupInlinesIntoParagraphs(children) : [createParagraphElement()],
@@ -180,7 +189,7 @@ const defaultElementCreators: Record<string, HtmlDeserializerElementCreator> = {
     (children.length
       ? ({ type: BLOCKQUOTE_TYPE, children: flattenToInlines(children) } satisfies BlockquoteElement)
       : undefined),
-  table: (_, children) => {
+  table: (element, children) => {
     const sections = children.filter(child =>
       isElementTypeIn(child, [TABLE_TYPES.table_header, TABLE_TYPES.table_body]));
 
@@ -191,7 +200,7 @@ const defaultElementCreators: Record<string, HtmlDeserializerElementCreator> = {
     return {
       type: TABLE_TYPES.table,
       children: [
-        { type: TABLE_TYPES.table_title, children: [{ text: '' }] },
+        { type: TABLE_TYPES.table_title, children: [{ text: getTableCaptionText(element) }] },
         { type: TABLE_TYPES.table_main, children: sections },
       ],
     };
