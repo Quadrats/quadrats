@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactElement } from 'react';
 import { Transforms } from '@quadrats/core';
 import { useLocale } from '@quadrats/react';
 import { Icon } from '@quadrats/react/components';
@@ -7,7 +7,7 @@ import Facebook, { FacebookProps } from './components/Facebook';
 import { FacebookEmbedElement, FacebookEmbedStrategy } from '@quadrats/common/embed/strategies/facebook';
 import { BaseEmbedElement, BaseEmbedElementWithoutToolbar } from '@quadrats/react/embed/renderers/base';
 
-export const defaultRenderFacebookEmbedElement = (props: FacebookProps) => {
+function FacebookEmbedElementBlock(props: FacebookProps): ReactElement {
   const { element } = props;
   const locale = useLocale();
 
@@ -19,14 +19,24 @@ export const defaultRenderFacebookEmbedElement = (props: FacebookProps) => {
       confirmText={locale.editor.facebook.confirmText}
       type="textarea"
       onConfirm={(editor, path, value) => {
+        const data = FacebookEmbedStrategy.serialize(value);
+
+        /**
+         * Keep the current embed when the input cannot be parsed,
+         * otherwise the element becomes invalid and is removed by normalization.
+         */
+        if (!data) {
+          return;
+        }
+
         Transforms.setNodes(
           editor,
           {
             ...props.element,
-            url: FacebookEmbedStrategy.serialize(value)?.url,
-            width: FacebookEmbedStrategy.serialize(value)?.width,
-            height: FacebookEmbedStrategy.serialize(value)?.height,
-            embedType: FacebookEmbedStrategy.serialize(value)?.embedType,
+            url: data.url,
+            width: data.width,
+            height: data.height,
+            embedType: data.embedType,
           } as FacebookEmbedElement,
           { at: path },
         );
@@ -35,9 +45,9 @@ export const defaultRenderFacebookEmbedElement = (props: FacebookProps) => {
       {toolbarElement => <Facebook {...props} toolbarElement={toolbarElement} />}
     </BaseEmbedElement>
   );
-};
+}
 
-export const defaultRenderFacebookEmbedPlaceholderElement = () => {
+function FacebookEmbedPlaceholderBlock(): ReactElement {
   const locale = useLocale();
 
   return (
@@ -68,9 +78,15 @@ export const defaultRenderFacebookEmbedPlaceholderElement = () => {
       </div>
     </div>
   );
-};
+}
 
-export const defaultRenderFacebookEmbedJsxSerializer = (props: FacebookProps) => {
+export const defaultRenderFacebookEmbedElement = (props: FacebookProps): ReactElement => (
+  <FacebookEmbedElementBlock {...props} />
+);
+
+export const defaultRenderFacebookEmbedPlaceholderElement = (): ReactElement => <FacebookEmbedPlaceholderBlock />;
+
+export const defaultRenderFacebookEmbedJsxSerializer = (props: FacebookProps): ReactElement => {
   const { element } = props;
 
   return (

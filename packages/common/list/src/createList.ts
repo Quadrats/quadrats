@@ -151,17 +151,26 @@ export function createList(options: CreateListOptions = {}): List {
     } = entries;
 
     const [listParentNode, listParentPath] = Editor.parent(editor, listPath);
-    let newListItemPath: Path;
 
     /**
      * Decreasable if parent of list is a list item, or a list (a directly nested list
      * created by indenting the first item of a nested list).
      */
-    if (isListItemElement(listParentNode)) {
-      newListItemPath = Path.next(listParentPath);
-    } else if (isListElement(listParentNode)) {
-      newListItemPath = Path.next(listPath);
-    } else {
+    const getDecreasedListItemPath = (): Path | undefined => {
+      if (isListItemElement(listParentNode)) {
+        return Path.next(listParentPath);
+      }
+
+      if (isListElement(listParentNode)) {
+        return Path.next(listPath);
+      }
+
+      return undefined;
+    };
+
+    const newListItemPath = getDecreasedListItemPath();
+
+    if (!newListItemPath) {
       return;
     }
 

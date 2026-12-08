@@ -4,6 +4,7 @@ export const enUS: LocaleDefinition = {
   locale: 'en-US',
   editor: {
     placeholder: 'Please fill in the content',
+    escapeHint: 'Tab indents in the editor. Press Escape, then Tab or Shift+Tab to leave the editor',
     cancel: 'Cancel',
     confirm: 'Confirm',
     embedTitle: 'Embed Link',

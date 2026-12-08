@@ -2,6 +2,10 @@ export interface LocaleDefinition {
   locale: string;
   editor: {
     placeholder: string;
+    /**
+     * Read by screen readers only, to tell how to move the focus out of the editor.
+     */
+    escapeHint: string;
     cancel: string;
     confirm: string;
     embedTitle: string;

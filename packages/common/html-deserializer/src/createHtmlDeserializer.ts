@@ -1,4 +1,4 @@
-import { createParagraphElement, Descendant, QuadratsElement, QuadratsText } from '@quadrats/core';
+import { createParagraphElement, Descendant, PARAGRAPH_TYPE, QuadratsElement, QuadratsText } from '@quadrats/core';
 import { BLOCKQUOTE_TYPE, BlockquoteElement } from '@quadrats/common/blockquote';
 import { BOLD_TYPE } from '@quadrats/common/bold';
 import { HEADING_TYPE, HeadingElement, HeadingLevel } from '@quadrats/common/heading';
@@ -13,7 +13,64 @@ import { HtmlDeserializer, HtmlDeserializerElementCreator } from './typings';
 
 const SKIPPED_TAGS = ['script', 'style', 'meta', 'link', 'title', 'head', 'colgroup', 'col'];
 
+/**
+ * Html collapses ASCII whitespaces only, so non-breaking spaces (U+00A0) are kept.
+ */
+const COLLAPSIBLE_WHITESPACES = /[ \t\n\r\f]+/g;
+
+const PRESERVED_WHITE_SPACE_VALUES = ['pre', 'pre-wrap', 'break-spaces'];
+
+function isWhiteSpacePreserved(element: HTMLElement, tag: string): boolean {
+  return tag === 'pre' || PRESERVED_WHITE_SPACE_VALUES.includes(element.style.whiteSpace);
+}
+
 const isText = (node: Descendant): node is QuadratsText => 'text' in node;
+
+/**
+ * Look up own properties only, so tag names such as `constructor` never resolve
+ * to members inherited from `Object.prototype`.
+ */
+function getOwn<T>(record: Readonly<Record<string, T>>, key: string): T | undefined {
+  return Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined;
+}
+
+type Marks = Record<string, true>;
+
+const BOLD_FONT_WEIGHT_MIN = 600;
+
+function parseFontWeight(fontWeight: string): number | undefined {
+  if (fontWeight === 'bold' || fontWeight === 'bolder') {
+    return 700;
+  }
+
+  if (fontWeight === 'normal' || fontWeight === 'lighter') {
+    return 400;
+  }
+
+  const weight = Number.parseInt(fontWeight, 10);
+
+  return Number.isNaN(weight) ? undefined : weight;
+}
+
+/**
+ * Apply the mark of the tag, then let the inline font weight override bold,
+ * e.g. Google Docs wraps the whole content in `<b style="font-weight:normal">`
+ * and marks bold texts by `<span style="font-weight:700">`.
+ */
+function resolveMarks(element: HTMLElement, marks: Marks, markType: string | undefined): Marks {
+  const withTagMark = markType ? { ...marks, [markType]: true as const } : marks;
+  const weight = parseFontWeight(element.style.fontWeight);
+
+  if (weight === undefined) {
+    return withTagMark;
+  }
+
+  if (weight >= BOLD_FONT_WEIGHT_MIN) {
+    return { ...withTagMark, [BOLD_TYPE]: true };
+  }
+
+  return Object.fromEntries(Object.entries(withTagMark).filter(([type]) => type !== BOLD_TYPE)) as Marks;
+}
 
 /**
  * Inline nodes are texts and inline elements such as link.
@@ -27,45 +84,51 @@ const isInline = (node: Descendant): boolean => isText(node) || (node as Quadrat
 function flattenToInlines(nodes: Descendant[]): Descendant[] {
   return nodes.reduce<Descendant[]>((inlines, node) => {
     if (isInline(node)) {
-      inlines.push(node);
-    } else {
-      if (inlines.length) {
-        inlines.push({ text: '\n' });
-      }
-
-      inlines.push(...flattenToInlines((node as QuadratsElement).children as Descendant[]));
+      return [...inlines, node];
     }
 
-    return inlines;
+    const separator: Descendant[] = inlines.length ? [{ text: '\n' }] : [];
+
+    return [...inlines, ...separator, ...flattenToInlines((node as QuadratsElement).children as Descendant[])];
   }, []);
 }
 
 /**
  * Wrap each continuous inline run in a paragraph and keep block nodes in place.
  */
+interface InlineGrouping {
+  readonly grouped: readonly Descendant[];
+  readonly inlineRun: readonly Descendant[];
+}
+
+function flushInlineRun({ grouped, inlineRun }: InlineGrouping): readonly Descendant[] {
+  return inlineRun.length ? [...grouped, createParagraphElement([...inlineRun])] : grouped;
+}
+
+const LINE_BREAK = '\n';
+
+const isBlankText = (node: Descendant): boolean => isText(node) && !node.text.trim();
+
+/**
+ * A paragraph which contains line breaks only, e.g. from a `<br>` between blocks.
+ */
+const isLineBreakOnlyParagraph = (node: Descendant): boolean =>
+  !isText(node)
+  && (node as QuadratsElement).type === PARAGRAPH_TYPE
+  && ((node as QuadratsElement).children as Descendant[]).every(
+    child => isText(child) && !child.text.replace(/\n/g, ''),
+  );
+
 function groupInlinesIntoParagraphs(nodes: Descendant[]): Descendant[] {
-  const grouped: Descendant[] = [];
-  let inlineRun: Descendant[] = [];
+  const grouping = nodes.reduce<InlineGrouping>(
+    (current, node) =>
+      (isInline(node)
+        ? { grouped: current.grouped, inlineRun: [...current.inlineRun, node] }
+        : { grouped: [...flushInlineRun(current), node], inlineRun: [] }),
+    { grouped: [], inlineRun: [] },
+  );
 
-  const flush = () => {
-    if (inlineRun.length) {
-      grouped.push(createParagraphElement(inlineRun));
-      inlineRun = [];
-    }
-  };
-
-  nodes.forEach((node) => {
-    if (isInline(node)) {
-      inlineRun.push(node);
-    } else {
-      flush();
-      grouped.push(node);
-    }
-  });
-
-  flush();
-
-  return grouped;
+  return [...flushInlineRun(grouping)];
 }
 
 function createHeadingCreator(level: HeadingLevel): HtmlDeserializerElementCreator {
@@ -99,6 +162,15 @@ function createTableContainerCreator(type: string, childTypes: string[]): HtmlDe
   };
 }
 
+/**
+ * The caption of a table becomes the plain text of its table title.
+ */
+function getTableCaptionText(table: HTMLElement): string {
+  const caption = Array.from(table.children).find(child => child.tagName.toLowerCase() === 'caption');
+
+  return (caption?.textContent ?? '').replace(COLLAPSIBLE_WHITESPACES, ' ').trim();
+}
+
 const createTableCellElement: HtmlDeserializerElementCreator = (_, children) => ({
   type: TABLE_TYPES.table_cell,
   children: children.length ? groupInlinesIntoParagraphs(children) : [createParagraphElement()],
@@ -122,7 +194,7 @@ const defaultElementCreators: Record<string, HtmlDeserializerElementCreator> = {
     (children.length
       ? ({ type: BLOCKQUOTE_TYPE, children: flattenToInlines(children) } satisfies BlockquoteElement)
       : undefined),
-  table: (_, children) => {
+  table: (element, children) => {
     const sections = children.filter(child =>
       isElementTypeIn(child, [TABLE_TYPES.table_header, TABLE_TYPES.table_body]));
 
@@ -133,7 +205,7 @@ const defaultElementCreators: Record<string, HtmlDeserializerElementCreator> = {
     return {
       type: TABLE_TYPES.table,
       children: [
-        { type: TABLE_TYPES.table_title, children: [{ text: '' }] },
+        { type: TABLE_TYPES.table_title, children: [{ text: getTableCaptionText(element) }] },
         { type: TABLE_TYPES.table_main, children: sections },
       ],
     };
@@ -189,18 +261,26 @@ export function createHtmlDeserializer(options: CreateHtmlDeserializerOptions = 
   const elementCreators = { ...defaultElementCreators, ...options.elements };
   const markTags = { ...defaultMarkTags, ...options.marks };
 
-  function deserializeNode(node: Node, marks: Record<string, true>): Descendant[] {
+  function deserializeNode(node: Node, marks: Marks, preserveWhiteSpace: boolean): Descendant[] {
     if (node.nodeType === window.Node.TEXT_NODE) {
       const text = node.textContent ?? '';
 
+      if (!text) {
+        return [];
+      }
+
+      if (preserveWhiteSpace) {
+        return [{ text, ...marks }];
+      }
+
       /**
-       * Skip the formatting whitespaces between tags.
+       * Skip the formatting whitespaces between tags, which may contain `&nbsp;` from sources like Word.
        */
       if (!text.trim() && text.includes('\n')) {
         return [];
       }
 
-      return text ? [{ text: text.replace(/\s+/g, ' '), ...marks }] : [];
+      return [{ text: text.replace(COLLAPSIBLE_WHITESPACES, ' '), ...marks }];
     }
 
     if (node.nodeType !== window.Node.ELEMENT_NODE) {
@@ -218,10 +298,12 @@ export function createHtmlDeserializer(options: CreateHtmlDeserializerOptions = 
       return [{ text: '\n', ...marks }];
     }
 
-    const markType = markTags[tag];
-    const nextMarks = markType ? { ...marks, [markType]: true as const } : marks;
-    const children = Array.from(element.childNodes).flatMap(child => deserializeNode(child, nextMarks));
-    const createElement = elementCreators[tag];
+    const nextMarks = resolveMarks(element, marks, getOwn(markTags, tag));
+    const nextPreserveWhiteSpace = preserveWhiteSpace || isWhiteSpacePreserved(element, tag);
+    const children = Array.from(element.childNodes).flatMap(child =>
+      deserializeNode(child, nextMarks, nextPreserveWhiteSpace));
+
+    const createElement = getOwn(elementCreators, tag);
 
     if (createElement) {
       const created = createElement(element, children);
@@ -238,10 +320,26 @@ export function createHtmlDeserializer(options: CreateHtmlDeserializerOptions = 
   }
 
   return {
-    deserializeHtml: (html) => {
+    deserializeHtml: (html): Descendant[] => {
       const { body } = new DOMParser().parseFromString(html, 'text/html');
+      const nodes = Array.from(body.childNodes).flatMap(node => deserializeNode(node, {}, false));
 
-      return Array.from(body.childNodes).flatMap(node => deserializeNode(node, {}));
+      /**
+       * A fragment of inline nodes only is kept to be inserted into the current block.
+       */
+      if (nodes.every(isInline)) {
+        return nodes;
+      }
+
+      /**
+       * Inline nodes mixed with blocks at the top level are wrapped in paragraphs,
+       * otherwise inserting the fragment moves them after the blocks.
+       * Blank texts between blocks are dropped, and line breaks only become an empty paragraph.
+       */
+      const meaningfulNodes = nodes.filter(node => !isBlankText(node) || (node as QuadratsText).text === LINE_BREAK);
+
+      return groupInlinesIntoParagraphs(meaningfulNodes).map(node =>
+        (isLineBreakOnlyParagraph(node) ? createParagraphElement() : node));
     },
   };
 }

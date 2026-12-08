@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactElement } from 'react';
 import { Transforms } from '@quadrats/core';
 import { useLocale } from '@quadrats/react';
 import { Icon } from '@quadrats/react/components';
@@ -7,7 +7,7 @@ import { SpotifyEmbedElement, SpotifyEmbedStrategy } from '@quadrats/common/embe
 import PodcastSpotify, { SpotifyProps } from './components/Spotify';
 import { BaseEmbedElement, BaseEmbedElementWithoutToolbar } from '@quadrats/react/embed/renderers/base';
 
-export const defaultRenderSpotifyEmbedElement = (props: SpotifyProps) => {
+function SpotifyEmbedElementBlock(props: SpotifyProps): ReactElement {
   const { element } = props;
   const locale = useLocale();
 
@@ -18,11 +18,21 @@ export const defaultRenderSpotifyEmbedElement = (props: SpotifyProps) => {
       hint={locale.editor.spotify.hint}
       confirmText={locale.editor.spotify.confirmText}
       onConfirm={(editor, path, value) => {
+        const data = SpotifyEmbedStrategy.serialize(value);
+
+        /**
+         * Keep the current embed when the input cannot be parsed,
+         * otherwise the element becomes invalid and is removed by normalization.
+         */
+        if (!data) {
+          return;
+        }
+
         Transforms.setNodes(
           editor,
           { ...props.element,
-            embedType: SpotifyEmbedStrategy.serialize(value)?.embedType,
-            contextId: SpotifyEmbedStrategy.serialize(value)?.contextId,
+            embedType: data.embedType,
+            contextId: data.contextId,
           } as SpotifyEmbedElement,
           { at: path },
         );
@@ -31,9 +41,9 @@ export const defaultRenderSpotifyEmbedElement = (props: SpotifyProps) => {
       {toolbarElement => <PodcastSpotify {...props} toolbarElement={toolbarElement} />}
     </BaseEmbedElement>
   );
-};
+}
 
-export const defaultRenderSpotifyEmbedPlaceholderElement = () => {
+function SpotifyEmbedPlaceholderBlock(): ReactElement {
   const locale = useLocale();
 
   return (
@@ -50,9 +60,15 @@ export const defaultRenderSpotifyEmbedPlaceholderElement = () => {
       </div>
     </div>
   );
-};
+}
 
-export const defaultRenderSpotifyEmbedJsxSerializer = (props: SpotifyProps) => {
+export const defaultRenderSpotifyEmbedElement = (props: SpotifyProps): ReactElement => (
+  <SpotifyEmbedElementBlock {...props} />
+);
+
+export const defaultRenderSpotifyEmbedPlaceholderElement = (): ReactElement => <SpotifyEmbedPlaceholderBlock />;
+
+export const defaultRenderSpotifyEmbedJsxSerializer = (props: SpotifyProps): ReactElement => {
   const { element } = props;
 
   return (

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactElement } from 'react';
 import { Transforms } from '@quadrats/core';
 import { useLocale } from '@quadrats/react';
 import { Icon } from '@quadrats/react/components';
@@ -7,7 +7,7 @@ import { PodcastAppleEmbedElement, PodcastAppleEmbedStrategy } from '@quadrats/c
 import PodcastApple, { PodcastAppleProps } from './components/PodcastApple';
 import { BaseEmbedElement, BaseEmbedElementWithoutToolbar } from '@quadrats/react/embed/renderers/base';
 
-export const defaultRenderPodcastAppleEmbedElement = (props: PodcastAppleProps) => {
+function PodcastAppleEmbedElementBlock(props: PodcastAppleProps): ReactElement {
   const { element } = props;
   const locale = useLocale();
 
@@ -18,12 +18,22 @@ export const defaultRenderPodcastAppleEmbedElement = (props: PodcastAppleProps) 
       hint={locale.editor.podcastApple.hint}
       confirmText={locale.editor.podcastApple.confirmText}
       onConfirm={(editor, path, value) => {
+        const data = PodcastAppleEmbedStrategy.serialize(value);
+
+        /**
+         * Keep the current embed when the input cannot be parsed,
+         * otherwise the element becomes invalid and is removed by normalization.
+         */
+        if (!data) {
+          return;
+        }
+
         Transforms.setNodes(
           editor,
           { ...props.element,
-            embedType: PodcastAppleEmbedStrategy.serialize(value)?.embedType,
-            language: PodcastAppleEmbedStrategy.serialize(value)?.language,
-            contextId: PodcastAppleEmbedStrategy.serialize(value)?.contextId,
+            embedType: data.embedType,
+            language: data.language,
+            contextId: data.contextId,
           } as PodcastAppleEmbedElement,
           { at: path },
         );
@@ -32,9 +42,9 @@ export const defaultRenderPodcastAppleEmbedElement = (props: PodcastAppleProps) 
       {toolbarElement => <PodcastApple {...props} toolbarElement={toolbarElement} />}
     </BaseEmbedElement>
   );
-};
+}
 
-export const defaultRenderPodcastAppleEmbedPlaceholderElement = () => {
+function PodcastAppleEmbedPlaceholderBlock(): ReactElement {
   const locale = useLocale();
 
   return (
@@ -56,9 +66,17 @@ export const defaultRenderPodcastAppleEmbedPlaceholderElement = () => {
       </div>
     </div>
   );
-};
+}
 
-export const defaultRenderPodcastAppleEmbedJsxSerializer = (props: PodcastAppleProps) => {
+export const defaultRenderPodcastAppleEmbedElement = (props: PodcastAppleProps): ReactElement => (
+  <PodcastAppleEmbedElementBlock {...props} />
+);
+
+export const defaultRenderPodcastAppleEmbedPlaceholderElement = (): ReactElement => (
+  <PodcastAppleEmbedPlaceholderBlock />
+);
+
+export const defaultRenderPodcastAppleEmbedJsxSerializer = (props: PodcastAppleProps): ReactElement => {
   const { element } = props;
 
   return (

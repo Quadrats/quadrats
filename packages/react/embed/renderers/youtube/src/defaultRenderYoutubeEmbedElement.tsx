@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactElement } from 'react';
 import { Transforms } from '@quadrats/core';
 import { useLocale } from '@quadrats/react';
 import { Icon } from '@quadrats/react/components';
@@ -7,7 +7,7 @@ import { YoutubeEmbedElement, YoutubeEmbedStrategy } from '@quadrats/common/embe
 import { VideoIframe, VideoIframeProps } from '@quadrats/react/embed';
 import { BaseEmbedElement, BaseEmbedElementWithoutToolbar } from '@quadrats/react/embed/renderers/base';
 
-export const defaultRenderYoutubeEmbedElement = (props: VideoIframeProps<YoutubeEmbedElement>) => {
+function YoutubeEmbedElementBlock(props: VideoIframeProps<YoutubeEmbedElement>): ReactElement {
   const { element } = props;
   const locale = useLocale();
 
@@ -18,9 +18,19 @@ export const defaultRenderYoutubeEmbedElement = (props: VideoIframeProps<Youtube
       hint={locale.editor.youtube.hint}
       confirmText={locale.editor.youtube.confirmText}
       onConfirm={(editor, path, value) => {
+        const data = YoutubeEmbedStrategy.serialize(value);
+
+        /**
+         * Keep the current embed when the input cannot be parsed,
+         * otherwise the element becomes invalid and is removed by normalization.
+         */
+        if (!data) {
+          return;
+        }
+
         Transforms.setNodes(
           editor,
-          { ...props.element, videoId: YoutubeEmbedStrategy.serialize(value)?.videoId  } as YoutubeEmbedElement,
+          { ...props.element, videoId: data.videoId  } as YoutubeEmbedElement,
           { at: path },
         );
       }}
@@ -28,9 +38,9 @@ export const defaultRenderYoutubeEmbedElement = (props: VideoIframeProps<Youtube
       {toolbarElement => <VideoIframe {...props} toolbarElement={toolbarElement} />}
     </BaseEmbedElement>
   );
-};
+}
 
-export const defaultRenderYoutubeEmbedPlaceholderElement = () => {
+function YoutubeEmbedPlaceholderBlock(): ReactElement {
   const locale = useLocale();
 
   return (
@@ -39,9 +49,15 @@ export const defaultRenderYoutubeEmbedPlaceholderElement = () => {
       <p className="qdr-embed__placeholder__title">{locale.editor.youtube.blockPlaceholder}</p>
     </div>
   );
-};
+}
 
-export const defaultRenderYoutubeEmbedJsxSerializer = (props: VideoIframeProps<YoutubeEmbedElement>) => {
+export const defaultRenderYoutubeEmbedElement = (props: VideoIframeProps<YoutubeEmbedElement>): ReactElement => (
+  <YoutubeEmbedElementBlock {...props} />
+);
+
+export const defaultRenderYoutubeEmbedPlaceholderElement = (): ReactElement => <YoutubeEmbedPlaceholderBlock />;
+
+export const defaultRenderYoutubeEmbedJsxSerializer = (props: VideoIframeProps<YoutubeEmbedElement>): ReactElement => {
   const { element } = props;
 
   return (

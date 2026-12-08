@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactElement } from 'react';
 import { Transforms } from '@quadrats/core';
 import { useLocale } from '@quadrats/react';
 import { Icon } from '@quadrats/react/components';
@@ -7,7 +7,7 @@ import { InstagramEmbedElement, InstagramEmbedStrategy } from '@quadrats/common/
 import Instagram, { InstagramProps } from './components/Instagram';
 import { BaseEmbedElement, BaseEmbedElementWithoutToolbar } from '@quadrats/react/embed/renderers/base';
 
-export const defaultRenderInstagramEmbedElement = (props: InstagramProps) => {
+function InstagramEmbedElementBlock(props: InstagramProps): ReactElement {
   const { element } = props;
   const locale = useLocale();
 
@@ -18,9 +18,19 @@ export const defaultRenderInstagramEmbedElement = (props: InstagramProps) => {
       hint={locale.editor.instagram.hint}
       confirmText={locale.editor.instagram.confirmText}
       onConfirm={(editor, path, value) => {
+        const data = InstagramEmbedStrategy.serialize(value);
+
+        /**
+         * Keep the current embed when the input cannot be parsed,
+         * otherwise the element becomes invalid and is removed by normalization.
+         */
+        if (!data) {
+          return;
+        }
+
         Transforms.setNodes(
           editor,
-          { ...props.element, url: InstagramEmbedStrategy.serialize(value)?.url  } as InstagramEmbedElement,
+          { ...props.element, url: data.url  } as InstagramEmbedElement,
           { at: path },
         );
       }}
@@ -28,9 +38,9 @@ export const defaultRenderInstagramEmbedElement = (props: InstagramProps) => {
       {toolbarElement => <Instagram {...props} toolbarElement={toolbarElement} />}
     </BaseEmbedElement>
   );
-};
+}
 
-export const defaultRenderInstagramEmbedPlaceholderElement = () => {
+function InstagramEmbedPlaceholderBlock(): ReactElement {
   const locale = useLocale();
 
   return (
@@ -61,9 +71,15 @@ export const defaultRenderInstagramEmbedPlaceholderElement = () => {
       </div>
     </div>
   );
-};
+}
 
-export const defaultRenderInstagramEmbedJsxSerializer = (props: InstagramProps) => {
+export const defaultRenderInstagramEmbedElement = (props: InstagramProps): ReactElement => (
+  <InstagramEmbedElementBlock {...props} />
+);
+
+export const defaultRenderInstagramEmbedPlaceholderElement = (): ReactElement => <InstagramEmbedPlaceholderBlock />;
+
+export const defaultRenderInstagramEmbedJsxSerializer = (props: InstagramProps): ReactElement => {
   const { element } = props;
 
   return (

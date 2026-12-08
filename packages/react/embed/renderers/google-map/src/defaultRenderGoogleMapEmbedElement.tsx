@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactElement } from 'react';
 import { Transforms } from '@quadrats/core';
 import { useLocale } from '@quadrats/react';
 import { Icon } from '@quadrats/react/components';
@@ -7,7 +7,7 @@ import { GoogleMapEmbedElement, GoogleMapEmbedStrategy } from '@quadrats/common/
 import { VideoIframe, VideoIframeProps } from '@quadrats/react/embed';
 import { BaseEmbedElement, BaseEmbedElementWithoutToolbar } from '@quadrats/react/embed/renderers/base';
 
-function GoogleMapEmbedElementBlock(props: VideoIframeProps<GoogleMapEmbedElement>) {
+function GoogleMapEmbedElementBlock(props: VideoIframeProps<GoogleMapEmbedElement>): ReactElement {
   const { element } = props;
   const locale = useLocale();
 
@@ -18,9 +18,19 @@ function GoogleMapEmbedElementBlock(props: VideoIframeProps<GoogleMapEmbedElemen
       hint={locale.editor.googleMap.hint}
       confirmText={locale.editor.googleMap.confirmText}
       onConfirm={(editor, path, value) => {
+        const data = GoogleMapEmbedStrategy.serialize(value);
+
+        /**
+         * Keep the current embed when the input cannot be parsed,
+         * otherwise the element becomes invalid and is removed by normalization.
+         */
+        if (!data) {
+          return;
+        }
+
         Transforms.setNodes(
           editor,
-          { ...props.element, mapSrc: GoogleMapEmbedStrategy.serialize(value)?.mapSrc } as GoogleMapEmbedElement,
+          { ...props.element, mapSrc: data.mapSrc } as GoogleMapEmbedElement,
           { at: path },
         );
       }}
@@ -30,7 +40,7 @@ function GoogleMapEmbedElementBlock(props: VideoIframeProps<GoogleMapEmbedElemen
   );
 }
 
-function GoogleMapEmbedPlaceholderBlock() {
+function GoogleMapEmbedPlaceholderBlock(): ReactElement {
   const locale = useLocale();
 
   return (
@@ -41,13 +51,15 @@ function GoogleMapEmbedPlaceholderBlock() {
   );
 }
 
-export const defaultRenderGoogleMapEmbedElement = (props: VideoIframeProps<GoogleMapEmbedElement>) => (
+export const defaultRenderGoogleMapEmbedElement = (props: VideoIframeProps<GoogleMapEmbedElement>): ReactElement => (
   <GoogleMapEmbedElementBlock {...props} />
 );
 
-export const defaultRenderGoogleMapEmbedPlaceholderElement = () => <GoogleMapEmbedPlaceholderBlock />;
+export const defaultRenderGoogleMapEmbedPlaceholderElement = (): ReactElement => <GoogleMapEmbedPlaceholderBlock />;
 
-export const defaultRenderGoogleMapEmbedJsxSerializer = (props: VideoIframeProps<GoogleMapEmbedElement>) => {
+export const defaultRenderGoogleMapEmbedJsxSerializer = (
+  props: VideoIframeProps<GoogleMapEmbedElement>,
+): ReactElement => {
   const { element } = props;
 
   return (
