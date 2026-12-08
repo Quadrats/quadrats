@@ -3,6 +3,32 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.1.12](https://github.com/Quadrats/quadrats/compare/v1.1.11...v1.1.12) (2026-12-08)
+
+### Bug Fixes
+
+- **html-deserializer:** ignore blank texts between top-level blocks ([7a66bdf](https://github.com/Quadrats/quadrats/commit/7a66bdf700c7958a594c1d22addafb1b8799c322))
+- **html-deserializer:** keep internal paste fidelity and filter unsafe link protocols ([0ab9617](https://github.com/Quadrats/quadrats/commit/0ab961792b689a61bfa401d117bf309f81b4f87f))
+- **html-deserializer:** keep non-breaking spaces and preformatted text ([3802ef3](https://github.com/Quadrats/quadrats/commit/3802ef3c7e031b13650620eb087aa5740f96b813))
+- **html-deserializer:** let inline font-weight override the bold mark ([c0b8b95](https://github.com/Quadrats/quadrats/commit/c0b8b95b7b221380612b71dbe51b2936e496c54b))
+- **html-deserializer:** look up tag handlers by own properties only ([cd8895d](https://github.com/Quadrats/quadrats/commit/cd8895dcd29e89830aecca12f73d2f54e99dce73))
+- **html-deserializer:** type nodes by quadrats core types for the package build ([d75457a](https://github.com/Quadrats/quadrats/commit/d75457a94f90858c81e48c6264597e677479b85b))
+- **html-deserializer:** use the table caption as the table title ([f368eab](https://github.com/Quadrats/quadrats/commit/f368eab64407a21c37c4e06cf148c6b675d685a1))
+- **html-deserializer:** wrap top-level inline nodes mixed with blocks ([549ee5b](https://github.com/Quadrats/quadrats/commit/549ee5bad7a962f4380fafe1e41f4203049ea4c8))
+- **react/embed:** keep the embed when the edited input cannot be parsed ([22e2276](https://github.com/Quadrats/quadrats/commit/22e2276fc1a13bf8f305017823139f5ff6167e15))
+
+### Features
+
+- **embed:** accept embed map html for google map embeds ([e3b445d](https://github.com/Quadrats/quadrats/commit/e3b445d03c52af51f9d7b2891b7d0fb9698c6abd))
+- **embed:** add google map embed strategy and renderers ([063b4b3](https://github.com/Quadrats/quadrats/commit/063b4b310b5fe04b28db0ea49724df4d364a5426))
+- **html-deserializer:** add toolbar icon to import pasted html source ([a3b8a8d](https://github.com/Quadrats/quadrats/commit/a3b8a8d284f9b5ec6d924f1a42bb93d1065c0b8c))
+- **html-deserializer:** deserialize pasted html into editor fragment ([baf112d](https://github.com/Quadrats/quadrats/commit/baf112dc0b0b0779269ed25740d61204409d05f4))
+- **html-deserializer:** deserialize tables, captions and mark highlights ([34239a0](https://github.com/Quadrats/quadrats/commit/34239a04518a97846cae078186a6fb9704b23642))
+- **list:** allow nested first list item to indent deeper on tab ([054fa87](https://github.com/Quadrats/quadrats/commit/054fa877d2ac6ed9306b4d5c7285bcf16bb4c3b0))
+- **locales:** add the editor escape hint for screen readers ([8a03a99](https://github.com/Quadrats/quadrats/commit/8a03a99b8860d92896a1a49fdb9dd36dd1fad5d8))
+- **react/indent:** add createOnKeyDownIndent for tab/shift+tab space indentation ([c49256f](https://github.com/Quadrats/quadrats/commit/c49256fcba4fc5803a50e88ce1b8be5110e06367))
+- **react:** leave the editor by Escape then Tab ([5ac2bb2](https://github.com/Quadrats/quadrats/commit/5ac2bb2f465a85b14d839eda4f94978cb3f453ac))
+
 ## [1.1.11](https://github.com/Quadrats/quadrats/compare/v1.1.10...v1.1.11) (2026-02-21)
 
 ### Bug Fixes

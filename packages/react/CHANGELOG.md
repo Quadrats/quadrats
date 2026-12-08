@@ -3,6 +3,23 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.1.12](https://github.com/Quadrats/quadrats/compare/v1.1.11...v1.1.12) (2026-12-08)
+
+### Bug Fixes
+
+- **html-deserializer:** keep internal paste fidelity and filter unsafe link protocols ([0ab9617](https://github.com/Quadrats/quadrats/commit/0ab961792b689a61bfa401d117bf309f81b4f87f))
+- **react/embed:** keep the embed when the edited input cannot be parsed ([22e2276](https://github.com/Quadrats/quadrats/commit/22e2276fc1a13bf8f305017823139f5ff6167e15))
+
+### Features
+
+- **embed:** accept embed map html for google map embeds ([e3b445d](https://github.com/Quadrats/quadrats/commit/e3b445d03c52af51f9d7b2891b7d0fb9698c6abd))
+- **embed:** add google map embed strategy and renderers ([063b4b3](https://github.com/Quadrats/quadrats/commit/063b4b310b5fe04b28db0ea49724df4d364a5426))
+- **html-deserializer:** add toolbar icon to import pasted html source ([a3b8a8d](https://github.com/Quadrats/quadrats/commit/a3b8a8d284f9b5ec6d924f1a42bb93d1065c0b8c))
+- **html-deserializer:** deserialize pasted html into editor fragment ([baf112d](https://github.com/Quadrats/quadrats/commit/baf112dc0b0b0779269ed25740d61204409d05f4))
+- **list:** allow nested first list item to indent deeper on tab ([054fa87](https://github.com/Quadrats/quadrats/commit/054fa877d2ac6ed9306b4d5c7285bcf16bb4c3b0))
+- **react/indent:** add createOnKeyDownIndent for tab/shift+tab space indentation ([c49256f](https://github.com/Quadrats/quadrats/commit/c49256fcba4fc5803a50e88ce1b8be5110e06367))
+- **react:** leave the editor by Escape then Tab ([5ac2bb2](https://github.com/Quadrats/quadrats/commit/5ac2bb2f465a85b14d839eda4f94978cb3f453ac))
+
 ## [1.1.11](https://github.com/Quadrats/quadrats/compare/v1.1.10...v1.1.11) (2026-02-21)
 
 **Note:** Version bump only for package @quadrats/react

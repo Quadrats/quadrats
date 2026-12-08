@@ -1,6 +1,6 @@
 {
   "name": "@quadrats/react",
-  "version": "1.1.11",
+  "version": "1.1.12",
   "description": "",
   "author": "Rytass",
   "homepage": "https://github.com/Quadrats/quadrats#readme",
@@ -36,10 +36,10 @@
     "build": "npm run build:clean && node ../../scripts/build.js"
   },
   "dependencies": {
-    "@quadrats/common": "^1.1.11",
+    "@quadrats/common": "^1.1.12",
     "@quadrats/core": "^1.1.9",
-    "@quadrats/icons": "^1.1.9",
-    "@quadrats/locales": "^1.1.9",
+    "@quadrats/icons": "^1.1.12",
+    "@quadrats/locales": "^1.1.12",
     "@quadrats/theme": "^1.1.9",
     "@quadrats/utils": "^1.1.9",
     "@types/is-hotkey": "^0.1.9",

@@ -3,6 +3,27 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.1.12](https://github.com/Quadrats/quadrats/compare/v1.1.11...v1.1.12) (2026-12-08)
+
+### Bug Fixes
+
+- **html-deserializer:** ignore blank texts between top-level blocks ([7a66bdf](https://github.com/Quadrats/quadrats/commit/7a66bdf700c7958a594c1d22addafb1b8799c322))
+- **html-deserializer:** keep internal paste fidelity and filter unsafe link protocols ([0ab9617](https://github.com/Quadrats/quadrats/commit/0ab961792b689a61bfa401d117bf309f81b4f87f))
+- **html-deserializer:** keep non-breaking spaces and preformatted text ([3802ef3](https://github.com/Quadrats/quadrats/commit/3802ef3c7e031b13650620eb087aa5740f96b813))
+- **html-deserializer:** let inline font-weight override the bold mark ([c0b8b95](https://github.com/Quadrats/quadrats/commit/c0b8b95b7b221380612b71dbe51b2936e496c54b))
+- **html-deserializer:** look up tag handlers by own properties only ([cd8895d](https://github.com/Quadrats/quadrats/commit/cd8895dcd29e89830aecca12f73d2f54e99dce73))
+- **html-deserializer:** type nodes by quadrats core types for the package build ([d75457a](https://github.com/Quadrats/quadrats/commit/d75457a94f90858c81e48c6264597e677479b85b))
+- **html-deserializer:** use the table caption as the table title ([f368eab](https://github.com/Quadrats/quadrats/commit/f368eab64407a21c37c4e06cf148c6b675d685a1))
+- **html-deserializer:** wrap top-level inline nodes mixed with blocks ([549ee5b](https://github.com/Quadrats/quadrats/commit/549ee5bad7a962f4380fafe1e41f4203049ea4c8))
+
+### Features
+
+- **embed:** accept embed map html for google map embeds ([e3b445d](https://github.com/Quadrats/quadrats/commit/e3b445d03c52af51f9d7b2891b7d0fb9698c6abd))
+- **embed:** add google map embed strategy and renderers ([063b4b3](https://github.com/Quadrats/quadrats/commit/063b4b310b5fe04b28db0ea49724df4d364a5426))
+- **html-deserializer:** deserialize pasted html into editor fragment ([baf112d](https://github.com/Quadrats/quadrats/commit/baf112dc0b0b0779269ed25740d61204409d05f4))
+- **html-deserializer:** deserialize tables, captions and mark highlights ([34239a0](https://github.com/Quadrats/quadrats/commit/34239a04518a97846cae078186a6fb9704b23642))
+- **list:** allow nested first list item to indent deeper on tab ([054fa87](https://github.com/Quadrats/quadrats/commit/054fa877d2ac6ed9306b4d5c7285bcf16bb4c3b0))
+
 ## [1.1.11](https://github.com/Quadrats/quadrats/compare/v1.1.10...v1.1.11) (2026-02-21)
 
 ### Bug Fixes

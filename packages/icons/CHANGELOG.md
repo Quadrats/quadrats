@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [1.1.12](https://github.com/Quadrats/quadrats/compare/v1.1.11...v1.1.12) (2026-12-08)
+
+### Features
+
+- **embed:** add google map embed strategy and renderers ([063b4b3](https://github.com/Quadrats/quadrats/commit/063b4b310b5fe04b28db0ea49724df4d364a5426))
+- **html-deserializer:** add toolbar icon to import pasted html source ([a3b8a8d](https://github.com/Quadrats/quadrats/commit/a3b8a8d284f9b5ec6d924f1a42bb93d1065c0b8c))
+
 ## [1.1.9](https://github.com/Quadrats/quadrats/compare/v1.1.8...v1.1.9) (2025-12-26)
 
 **Note:** Version bump only for package @quadrats/icons
