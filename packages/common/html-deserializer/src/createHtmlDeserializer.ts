@@ -23,6 +23,44 @@ function getOwn<T>(record: Readonly<Record<string, T>>, key: string): T | undefi
   return Object.prototype.hasOwnProperty.call(record, key) ? record[key] : undefined;
 }
 
+type Marks = Record<string, true>;
+
+const BOLD_FONT_WEIGHT_MIN = 600;
+
+function parseFontWeight(fontWeight: string): number | undefined {
+  if (fontWeight === 'bold' || fontWeight === 'bolder') {
+    return 700;
+  }
+
+  if (fontWeight === 'normal' || fontWeight === 'lighter') {
+    return 400;
+  }
+
+  const weight = Number.parseInt(fontWeight, 10);
+
+  return Number.isNaN(weight) ? undefined : weight;
+}
+
+/**
+ * Apply the mark of the tag, then let the inline font weight override bold,
+ * e.g. Google Docs wraps the whole content in `<b style="font-weight:normal">`
+ * and marks bold texts by `<span style="font-weight:700">`.
+ */
+function resolveMarks(element: HTMLElement, marks: Marks, markType: string | undefined): Marks {
+  const withTagMark = markType ? { ...marks, [markType]: true as const } : marks;
+  const weight = parseFontWeight(element.style.fontWeight);
+
+  if (weight === undefined) {
+    return withTagMark;
+  }
+
+  if (weight >= BOLD_FONT_WEIGHT_MIN) {
+    return { ...withTagMark, [BOLD_TYPE]: true };
+  }
+
+  return Object.fromEntries(Object.entries(withTagMark).filter(([type]) => type !== BOLD_TYPE)) as Marks;
+}
+
 /**
  * Inline nodes are texts and inline elements such as link.
  */
@@ -197,7 +235,7 @@ export function createHtmlDeserializer(options: CreateHtmlDeserializerOptions = 
   const elementCreators = { ...defaultElementCreators, ...options.elements };
   const markTags = { ...defaultMarkTags, ...options.marks };
 
-  function deserializeNode(node: Node, marks: Record<string, true>): Descendant[] {
+  function deserializeNode(node: Node, marks: Marks): Descendant[] {
     if (node.nodeType === window.Node.TEXT_NODE) {
       const text = node.textContent ?? '';
 
@@ -226,8 +264,7 @@ export function createHtmlDeserializer(options: CreateHtmlDeserializerOptions = 
       return [{ text: '\n', ...marks }];
     }
 
-    const markType = getOwn(markTags, tag);
-    const nextMarks = markType ? { ...marks, [markType]: true as const } : marks;
+    const nextMarks = resolveMarks(element, marks, getOwn(markTags, tag));
     const children = Array.from(element.childNodes).flatMap(child => deserializeNode(child, nextMarks));
     const createElement = getOwn(elementCreators, tag);
 
