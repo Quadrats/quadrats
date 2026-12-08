@@ -307,10 +307,16 @@ export function createHtmlDeserializer(options: CreateHtmlDeserializerOptions = 
   }
 
   return {
-    deserializeHtml: (html) => {
+    deserializeHtml: (html): Descendant[] => {
       const { body } = new DOMParser().parseFromString(html, 'text/html');
+      const nodes = Array.from(body.childNodes).flatMap(node => deserializeNode(node, {}, false));
 
-      return Array.from(body.childNodes).flatMap(node => deserializeNode(node, {}, false));
+      /**
+       * Inline nodes mixed with blocks at the top level are wrapped in paragraphs,
+       * otherwise inserting the fragment moves them after the blocks.
+       * A fragment of inline nodes only is kept to be inserted into the current block.
+       */
+      return nodes.every(isInline) ? nodes : groupInlinesIntoParagraphs(nodes);
     },
   };
 }
